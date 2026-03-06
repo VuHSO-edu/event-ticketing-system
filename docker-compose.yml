@@ -1,0 +1,42 @@
+services:
+  database_server:
+    build:
+      context: ./database_server
+      dockerfile: Dockerfile
+    container_name: ets_database
+    env_file:
+      - ./database_server/.env
+    environment:
+      POSTGRES_DB: ${POSTGRESQL_DATABASE:-ets}
+      POSTGRES_USER: ${POSTGRESQL_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRESQL_PASSWORD:-admin123}
+    ports:
+      - "${POSTGRESQL_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRESQL_USER:-admin} -d ${POSTGRESQL_DATABASE:-ets}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  eureka_service:
+    build:
+      context: ./eureka_service
+      dockerfile: Dockerfile
+    container_name: ets_eureka
+    env_file:
+      - ./eureka_service/.env
+    ports:
+      - "${EUREKA_SERVER_PORT:-8761}:8761"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+    driver: local

@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: user_service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ets
+    username: admin
+    password: admin123
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+server:
+  port: 8080
+# jwt config
+jwt:
+  secret: dnVoc29hZG1pbjEyM3Z1aHNvYWRtaW4xMjN2dWhzb2FkbWluMTIz
+  access-token-expiration: 900000
+  refresh-token-expiration: 86400000
+
+
+

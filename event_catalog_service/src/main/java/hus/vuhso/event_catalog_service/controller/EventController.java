@@ -1,0 +1,101 @@
+package hus.vuhso.event_catalog_service.controller;
+
+import hus.vuhso.event_catalog_service.dto.request.CreateEventRequest;
+import hus.vuhso.event_catalog_service.dto.request.CreateTicketTierRequest;
+import hus.vuhso.event_catalog_service.dto.request.EventFilterRequest;
+import hus.vuhso.event_catalog_service.dto.response.EventDetailResponse;
+import hus.vuhso.event_catalog_service.dto.response.EventResponse;
+import hus.vuhso.event_catalog_service.dto.response.PagedResponse;
+import hus.vuhso.event_catalog_service.dto.response.TicketTierResponse;
+import hus.vuhso.event_catalog_service.service.EventService;
+import hus.vuhso.event_catalog_service.util.ApiPaths;
+import hus.vuhso.event_catalog_service.util.BaseResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Tag(name = "Events", description = "API for browsing and managing events")
+@RestController
+@RequestMapping(ApiPaths.EVENTS)
+@RequiredArgsConstructor
+public class EventController {
+
+    private final EventService eventService;
+
+
+    @Operation(summary = "Get list of events", description = "Returns a paginated list of events. Supports optional filtering by location (partial match) and date range.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved event list", content = @Content(schema = @Schema(implementation = BaseResponse.class)))
+    })
+    @GetMapping
+    public BaseResponse<PagedResponse<EventResponse>> getEvents(
+            @Parameter(description = "Filter by location (case-insensitive, partial match). Example: Hanoi") @RequestParam(required = false) String location,
+
+            @Parameter(description = "Filter from date-time (ISO 8601). Example: 2025-01-01T00:00:00") @RequestParam(required = false) String dateFrom,
+
+            @Parameter(description = "Filter up to date-time (ISO 8601). Example: 2026-12-31T23:59:59") @RequestParam(required = false) String dateTo,
+
+            @Parameter(description = "Page number (0-indexed, default: 0)") @RequestParam(defaultValue = "0") int page,
+
+            @Parameter(description = "Items per page (default: 10)") @RequestParam(defaultValue = "10") int size) {
+
+        EventFilterRequest request = new EventFilterRequest();
+        request.setLocation(location);
+        request.setPage(page);
+        request.setSize(size);
+        if (dateFrom != null)
+            request.setDateFrom(LocalDateTime.parse(dateFrom));
+        if (dateTo != null)
+            request.setDateTo(LocalDateTime.parse(dateTo));
+
+        return BaseResponse.success(eventService.getEvents(request));
+    }
+
+    @Operation(summary = "Get event detail", description = "Returns full details of a single event, including all associated ticket tiers.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Event found", content = @Content(schema = @Schema(implementation = BaseResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Event not found", content = @Content)
+    })
+    @GetMapping("/{id}")
+    public BaseResponse<EventDetailResponse> getEventById(
+            @Parameter(description = "Event ID", required = true, example = "1") @PathVariable Long id) {
+        return BaseResponse.success(eventService.getEventById(id));
+    }
+
+    @Operation(summary = "Create a new event", description = "Creates a new event. Requires Admin or Organizer role (enforced by API Gateway).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Event created successfully", content = @Content(schema = @Schema(implementation = BaseResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid request body", content = @Content)
+    })
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public BaseResponse<EventResponse> createEvent(
+            @Valid @RequestBody CreateEventRequest request) {
+        return BaseResponse.success("Event created successfully", eventService.createEvent(request));
+    }
+
+    @Operation(summary = "Add ticket tiers to an event", description = "Adds one or more ticket tiers to an existing event. Requires Admin role (enforced by API Gateway).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Ticket tiers added successfully", content = @Content(schema = @Schema(implementation = BaseResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Event not found", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Invalid request body", content = @Content)
+    })
+    @PostMapping("/{id}/tiers")
+    @ResponseStatus(HttpStatus.CREATED)
+    public BaseResponse<List<TicketTierResponse>> addTicketTiers(
+            @Parameter(description = "Event ID", required = true, example = "1") @PathVariable Long id,
+            @Valid @RequestBody List<@Valid CreateTicketTierRequest> tiers) {
+        return BaseResponse.success("Ticket tiers added successfully", eventService.addTicketTiers(id, tiers));
+    }
+}

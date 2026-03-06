@@ -1,0 +1,40 @@
+package hus.vuhso.event_catalog_service.entity;
+
+import hus.vuhso.event_catalog_service.entity.role.EventStatus;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "events")
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class Event {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+
+    @Column(name = "title", nullable = false, unique = true)
+    private String title;
+
+    @Column(name = "description", nullable = false)
+    private String description;
+
+    @Column(name = "location", nullable = false)
+    private String location;
+
+    @Column(name = "envent_date", nullable = false)
+    private LocalDateTime enventDate;
+
+    @Column(name = "envent_status", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private EventStatus enventStatus;
+}
