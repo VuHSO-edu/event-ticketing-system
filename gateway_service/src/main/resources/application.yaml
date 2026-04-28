@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: gateway_service
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+              - HEAD
+            allowedHeaders:
+              - "*"
+            allowedContentTypes:
+              - "*/*"
+            allowCredentials: true
+            maxAge: 3600
+  devtools:
+    restart:
+      enabled: true
+    livereload:
+      enabled: true
+
+server:
+  port: 8888
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+
+jwt:
+  secret: dnVoc29hZG1pbjEyM3Z1aHNvYWRtaW4xMjN2dWhzb2FkbWluMTIz
+  access-token-expiration: 900000
+  refresh-token-expiration: 86400000
+
+app:
+  services:
+    user: http://localhost:8081
+    event: http://localhost:8082
+    booking: http://localhost:8083
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html

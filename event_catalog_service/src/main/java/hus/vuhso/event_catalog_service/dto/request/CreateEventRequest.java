@@ -20,8 +20,8 @@ public class CreateEventRequest {
     private String location;
 
     @NotNull(message = "Event date is required")
-    private LocalDateTime enventDate;
+    private LocalDateTime eventDate;
 
     @NotNull(message = "Event status is required")
-    private EventStatus enventStatus;
+    private EventStatus eventStatus;
 }

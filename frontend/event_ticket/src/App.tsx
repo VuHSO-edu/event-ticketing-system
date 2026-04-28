@@ -1,0 +1,157 @@
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useAuthStore } from './stores/authStore';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import EventsPage from './pages/EventsPage';
+import EventDetailPage from './pages/EventDetailPage';
+import BookingDetailPage from './pages/BookingDetailPage';
+import MyBookingsPage from './pages/MyBookingsPage';
+import AdminEventsPage from './pages/AdminEventsPage';
+import AdminUsersPage from './pages/AdminUsersPage';
+import ProfilePage from './pages/ProfilePage';
+import LanguageSwitcher from './components/LanguageSwitcher';
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (user?.role !== 'ADMIN' && user?.role !== 'ORGANIZER') {
+    return <Navigate to="/events" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function AppShell() {
+  const { t } = useTranslation();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const location = useLocation();
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
+
+  return (
+    <div className="app min-h-screen bg-background">
+      {!isAuthPage && (
+        <header className="fixed top-0 w-full z-50 bg-background/90 backdrop-blur-md border-b border-surface-container-highest px-gutter h-16 flex items-center shadow-lg shadow-primary-container/5">
+          <nav className="max-w-[1440px] mx-auto w-full flex items-center justify-between">
+            <Link to="/events" className="font-headline-md text-headline-md text-on-surface font-bold tracking-tighter">TicketFlow</Link>
+            <div className="hidden md:flex items-center gap-lg">
+              <Link to="/events" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.discovery')}</Link>
+              <Link to="/my-bookings" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.myBookings')}</Link>
+              {(user?.role === 'ADMIN' || user?.role === 'ORGANIZER') && (
+                <>
+                  <Link to="/admin/events" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.manageEvents')}</Link>
+                </>
+              )}
+              {user?.role === 'ADMIN' && (
+                <Link to="/admin/users" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.manageUsers')}</Link>
+              )}
+              <Link to="/profile" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">
+                <span className="material-symbols-outlined text-[20px]">account_circle</span>
+              </Link>
+            </div>
+            <div className="flex items-center gap-md">
+              <LanguageSwitcher />
+              <span className="text-on-surface-variant font-body-sm text-body-sm hidden sm:inline">{user?.username}</span>
+              <button
+                onClick={logout}
+                className="text-primary hover:text-primary-fixed transition-colors font-label-md text-label-md px-md py-xs hover:bg-primary/10 rounded-DEFAULT"
+              >
+                {t('common.logout')}
+              </button>
+            </div>
+          </nav>
+        </header>
+      )}
+
+      <main className={isAuthPage ? '' : 'pt-[80px] pb-margin'}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/events"
+            element={
+              <ProtectedRoute>
+                <EventsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/events/:id"
+            element={
+              <ProtectedRoute>
+                <EventDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/bookings/:id"
+            element={
+              <ProtectedRoute>
+                <BookingDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-bookings"
+            element={
+              <ProtectedRoute>
+                <MyBookingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/events"
+            element={
+              <AdminRoute>
+                <AdminEventsPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <AdminRoute>
+                <AdminUsersPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/" element={<Navigate to="/events" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
+  );
+}
+
+export default App;

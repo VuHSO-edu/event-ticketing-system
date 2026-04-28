@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Event Details - TicketFlow</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#434656",
+                        "surface-container-lowest": "#0c0e17",
+                        "primary": "#b8c3ff",
+                        "on-secondary": "#2d2f42",
+                        "on-tertiary": "#233144",
+                        "surface": "#11131c",
+                        "secondary-container": "#46485c",
+                        "on-tertiary-fixed-variant": "#3a485c",
+                        "inverse-surface": "#e2e1ef",
+                        "secondary-fixed": "#e0e0fa",
+                        "tertiary-fixed-dim": "#b9c7e0",
+                        "tertiary-fixed": "#d5e3fd",
+                        "on-surface-variant": "#c4c5d9",
+                        "on-error": "#690005",
+                        "on-primary": "#002388",
+                        "inverse-primary": "#124af0",
+                        "on-secondary-fixed-variant": "#444559",
+                        "surface-bright": "#373943",
+                        "background": "#11131c",
+                        "on-secondary-fixed": "#181a2c",
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#dde1ff",
+                        "on-background": "#e2e1ef",
+                        "surface-tint": "#b8c3ff",
+                        "surface-variant": "#33343e",
+                        "surface-container-low": "#191b24",
+                        "on-surface": "#e2e1ef",
+                        "outline": "#8e90a2",
+                        "error-container": "#93000a",
+                        "secondary": "#c4c5dd",
+                        "surface-container-highest": "#33343e",
+                        "on-tertiary-fixed": "#0d1c2f",
+                        "surface-dim": "#11131c",
+                        "primary-fixed-dim": "#b8c3ff",
+                        "primary-container": "#2e5bff",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-high": "#282933",
+                        "surface-container": "#1d1f29",
+                        "inverse-on-surface": "#2e303a",
+                        "on-tertiary-container": "#eaf0ff",
+                        "on-primary-fixed": "#001356",
+                        "secondary-fixed-dim": "#c4c5dd",
+                        "tertiary": "#b9c7e0",
+                        "on-secondary-container": "#b6b6cf",
+                        "on-primary-container": "#efefff",
+                        "tertiary-container": "#606e84",
+                        "on-primary-fixed-variant": "#0035be"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "gutter": "24px",
+                        "margin": "48px",
+                        "xs": "8px",
+                        "sm": "12px",
+                        "base": "4px",
+                        "xl": "32px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "display-xl": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", { "lineHeight": "1", "fontWeight": "500" }],
+                        "label-md": ["14px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "display-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.background'); color: theme('colors.on-background'); }
+    </style>
+</head>
+<body class="antialiased min-h-screen pb-margin">
+<!-- TopNavBar (Suppressed based on rules: Sub-page / Task-Focused with Back action implied for details page) -->
+<!-- Header with Back Button -->
+<header class="fixed top-0 w-full z-50 bg-background/90 backdrop-blur-md border-b border-surface-container-highest px-gutter h-16 flex items-center shadow-lg shadow-primary-container/5">
+<div class="max-w-[1440px] mx-auto w-full flex items-center justify-between">
+<button class="flex items-center gap-xs text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_back" data-weight="fill" style="font-variation-settings: 'FILL' 1;">arrow_back</span>
+<span class="font-label-md text-label-md">Back to Events</span>
+</button>
+<div class="font-headline-md text-headline-md text-on-surface font-bold tracking-tighter">TicketFlow</div>
+<div class="w-[100px]"></div> <!-- Spacer for centering -->
+</div>
+</header>
+<main class="max-w-[1440px] mx-auto pt-[80px] px-gutter md:px-margin flex flex-col gap-xl lg:flex-row">
+<!-- Left Column: Content -->
+<div class="flex-1 flex flex-col gap-xl">
+<!-- Hero Image -->
+<div class="w-full h-[300px] md:h-[400px] rounded-xl overflow-hidden relative shadow-lg shadow-primary-container/10 border border-surface-container-highest">
+<img alt="Neon lit concert stage" class="w-full h-full object-cover" data-alt="Vibrant neon-lit concert stage with a massive crowd silhouetted against dynamic purple and blue laser lights, high energy atmosphere" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDIK5FJPcEihSfEuAs3kNFSB8LQSwjmDNh8xLDFkNRO6LWrLrr9rXVGr6QqygLytARKuyamD4Yi3edLNcxKGekctY2Eifwua1SW4Qqy3z1gpPQm1IlvQkzBGC9Gxvhx0Wt3kuyU2QjarBassyfTeGTjjXpPjA6ck7Nq0C-0S5ZGtgPXDjgBr5uqoanzYfNO9BSbEoq6ob1FhON0LXQY6Jzq2q-8fOohL3yNfOKGuNrs0ldBZu5cHtQa1v-gia9-f9WLDUQJ2epX8wk"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent"></div>
+<div class="absolute bottom-lg left-lg right-lg">
+<span class="inline-flex items-center gap-base px-sm py-xs bg-primary-container/20 text-primary-fixed border border-primary-container/30 rounded-full font-label-sm text-label-sm mb-sm backdrop-blur-sm">
+<span class="material-symbols-outlined text-[14px]" data-icon="music_note" data-weight="fill" style="font-variation-settings: 'FILL' 1;">music_note</span>
+                        Live Music
+                    </span>
+<h1 class="font-display-xl text-display-xl text-on-surface mb-xs">Neon Nights Festival 2024</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]" data-icon="calendar_month">calendar_month</span>
+                        October 15, 2024 • 8:00 PM EST
+                    </p>
+</div>
+</div>
+<!-- About Section -->
+<section class="bg-surface-container-low rounded-xl p-lg border border-surface-container-highest shadow-lg shadow-primary-container/5 relative overflow-hidden">
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+<h2 class="font-headline-md text-headline-md text-on-surface border-b border-surface-container-highest pb-sm mb-md">About the Event</h2>
+<div class="font-body-md text-body-md text-on-surface-variant space-y-md relative z-10">
+<p>Experience the most electrifying music festival of the year. Neon Nights brings together top electronic and indie artists for a night of unforgettable performances, immersive visual art installations, and a vibrant community of music lovers.</p>
+<p>Join us at the historic Grand Ampitheater for an audiovisual journey that pushes the boundaries of live entertainment. Featuring state-of-the-art sound systems and a custom-designed light show.</p>
+</div>
+</section>
+<!-- Location Section -->
+<section class="bg-surface-container-low rounded-xl p-lg border border-surface-container-highest shadow-lg shadow-primary-container/5">
+<h2 class="font-headline-md text-headline-md text-on-surface border-b border-surface-container-highest pb-sm mb-md">Location</h2>
+<div class="flex flex-col md:flex-row gap-lg items-start">
+<div class="flex-1 font-body-md text-body-md text-on-surface-variant flex flex-col gap-sm">
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary mt-1" data-icon="location_on" data-weight="fill" style="font-variation-settings: 'FILL' 1;">location_on</span>
+<div>
+<p class="text-on-surface font-semibold">The Grand Ampitheater</p>
+<p>123 Horizon Blvd</p>
+<p>Metropolis, NY 10001</p>
+</div>
+</div>
+<button class="text-primary hover:text-primary-fixed transition-colors text-left flex items-center gap-xs mt-xs">
+<span class="material-symbols-outlined text-[18px]" data-icon="directions">directions</span>
+                            Get Directions
+                        </button>
+</div>
+<div class="w-full md:w-1/2 h-[200px] rounded-lg overflow-hidden border border-surface-container-highest bg-surface-container-lowest">
+<img alt="Map of Metropolis" class="w-full h-full object-cover opacity-70" data-alt="Stylized dark mode street map showing a city grid with a bright blue pin marker indicating a central location" data-location="Metropolis" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCX64M93z4wZZTZ3nnoQLq33p8lyVUmMdmMWwANLqjR5mowiz2UTvOp9EU0ek4eEhwSvFool21QcRAnvTptB1IdYd0T12gYrXDQxRMsPjfx_bSnfDXsdCvd9C1HC5-jbifWBRSlyeD5jIoKQov0wYqx05HVmeRk6KUBUGesTCRqnuKyjygptlSPxU3iQiAEVLmH1pwHH2D0ew6yJCTbZVn8zYxUgd1xWRCFiFlOFuGAItZzjE82dMgUXeTVrFCRLjp6TVuTOeEDUBY"/>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Ticket Tiers (Sticky) -->
+<div class="w-full lg:w-[400px] flex-shrink-0">
+<div class="sticky top-[100px] flex flex-col gap-md">
+<div class="bg-surface-container rounded-xl p-lg border border-surface-container-highest shadow-lg shadow-primary-container/10">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-lg flex items-center justify-between">
+                        Select Tickets
+                        <span class="material-symbols-outlined text-on-surface-variant" data-icon="local_activity">local_activity</span>
+</h2>
+<div class="flex flex-col gap-md">
+<!-- Tier 1: Early Bird -->
+<div class="group border border-surface-container-highest bg-surface-container-low hover:bg-surface-container-highest transition-colors rounded-lg p-md relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-surface-container-highest group-hover:bg-primary transition-colors"></div>
+<div class="flex justify-between items-start mb-sm">
+<div>
+<h3 class="font-label-md text-label-md text-on-surface">Early Bird Admission</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">General access, discounted rate.</p>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md text-primary">$45</p>
+<span class="inline-block px-2 py-1 bg-error-container/20 text-error rounded-sm font-label-sm text-label-sm mt-1">Sold Out</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-sm pt-sm border-t border-surface-container-highest opacity-50 pointer-events-none">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Quantity</span>
+<div class="flex items-center gap-sm bg-surface rounded border border-outline-variant">
+<button class="p-1 hover:text-primary transition-colors" disabled=""><span class="material-symbols-outlined text-[16px]" data-icon="remove">remove</span></button>
+<span class="font-body-md text-body-md text-on-surface w-6 text-center">0</span>
+<button class="p-1 hover:text-primary transition-colors" disabled=""><span class="material-symbols-outlined text-[16px]" data-icon="add">add</span></button>
+</div>
+</div>
+</div>
+<!-- Tier 2: General -->
+<div class="group border border-outline-variant bg-surface-container-low hover:bg-surface-container-highest transition-colors rounded-lg p-md relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<div class="flex justify-between items-start mb-sm">
+<div>
+<h3 class="font-label-md text-label-md text-on-surface">General Admission</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Standard entry to the festival grounds.</p>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md text-primary">$65</p>
+</div>
+</div>
+<div class="flex items-center justify-between mt-sm pt-sm border-t border-surface-container-highest">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Quantity</span>
+<div class="flex items-center gap-sm bg-surface rounded border border-outline-variant">
+<button class="p-1 hover:text-primary transition-colors"><span class="material-symbols-outlined text-[16px]" data-icon="remove">remove</span></button>
+<span class="font-body-md text-body-md text-on-surface w-6 text-center">2</span>
+<button class="p-1 hover:text-primary transition-colors"><span class="material-symbols-outlined text-[16px]" data-icon="add">add</span></button>
+</div>
+</div>
+</div>
+<!-- Tier 3: VIP -->
+<div class="group border border-surface-container-highest bg-surface-container-low hover:bg-surface-container-highest transition-colors rounded-lg p-md relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-surface-container-highest group-hover:bg-primary transition-colors"></div>
+<div class="flex justify-between items-start mb-sm">
+<div>
+<h3 class="font-label-md text-label-md text-on-surface flex items-center gap-xs">
+                                        VIP Access
+                                        <span class="material-symbols-outlined text-tertiary text-[14px]" data-icon="star" data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span>
+</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Express entry, private lounge, 2 drink tickets.</p>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md text-primary">$150</p>
+</div>
+</div>
+<div class="flex items-center justify-between mt-sm pt-sm border-t border-surface-container-highest">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Quantity</span>
+<div class="flex items-center gap-sm bg-surface rounded border border-outline-variant">
+<button class="p-1 hover:text-primary transition-colors"><span class="material-symbols-outlined text-[16px]" data-icon="remove">remove</span></button>
+<span class="font-body-md text-body-md text-on-surface w-6 text-center">0</span>
+<button class="p-1 hover:text-primary transition-colors"><span class="material-symbols-outlined text-[16px]" data-icon="add">add</span></button>
+</div>
+</div>
+</div>
+</div>
+<!-- Summary & Checkout -->
+<div class="mt-lg pt-md border-t border-surface-container-highest">
+<div class="flex justify-between items-center mb-md">
+<span class="font-body-md text-body-md text-on-surface-variant">Total (2 Tickets)</span>
+<span class="font-headline-md text-headline-md text-on-surface">$130</span>
+</div>
+<button class="w-full bg-primary-container hover:bg-primary-container/90 active:bg-primary-container/80 text-on-primary-container font-label-md text-label-md py-sm px-lg rounded-lg transition-colors flex justify-center items-center gap-xs">
+                            Proceed to Checkout
+                            <span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

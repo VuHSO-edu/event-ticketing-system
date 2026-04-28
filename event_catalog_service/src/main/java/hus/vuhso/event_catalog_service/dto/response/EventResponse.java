@@ -14,6 +14,7 @@ public class EventResponse {
     private String title;
     private String description;
     private String location;
-    private LocalDateTime enventDate;
-    private EventStatus enventStatus;
+    private LocalDateTime eventDate;
+    private EventStatus eventStatus;
+    private Long fileId;
 }

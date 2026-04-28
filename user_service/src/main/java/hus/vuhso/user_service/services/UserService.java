@@ -7,15 +7,13 @@ import java.util.List;
 
 public interface UserService {
 
-    UserProfileResponse getProfile();
+    UserProfileResponse getProfile(Long userId);
 
-    UserProfileResponse updateProfile(UpdateProfileRequest request);
+    UserProfileResponse updateProfile(Long userId, UpdateProfileRequest request);
 
     List<UserProfileResponse> getAllUsers();
 
     UserProfileResponse getUserById(Long id);
 
     void deleteUserById(Long id);
-
-
 }

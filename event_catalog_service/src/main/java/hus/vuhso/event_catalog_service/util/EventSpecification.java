@@ -31,13 +31,13 @@ public final class EventSpecification {
             // Filter by date range — from
             if (request.getDateFrom() != null) {
                 predicates.add(cb.greaterThanOrEqualTo(
-                        root.get("enventDate"), request.getDateFrom()));
+                        root.get("eventDate"), request.getDateFrom()));
             }
 
             // Filter by date range — to
             if (request.getDateTo() != null) {
                 predicates.add(cb.lessThanOrEqualTo(
-                        root.get("enventDate"), request.getDateTo()));
+                        root.get("eventDate"), request.getDateTo()));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));

@@ -9,10 +9,8 @@ import hus.vuhso.user_service.util.BaseResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(ApiPaths.AUTH)
@@ -21,14 +19,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private final AuthService authService;
 
-    @PostMapping("/register")
+    @PostMapping(value = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public BaseResponse<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         log.info("Register request: {}", request);
-        return BaseResponse.success(authService.register(request));
+        return BaseResponse.success("Registration successful", authService.register(request));
     }
 
-    @PostMapping("/login")
-    public BaseResponse<AuthResponse> login(@RequestBody LoginRequest request) {
-        return BaseResponse.success(authService.login(request));
+    @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public BaseResponse<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+        return BaseResponse.success("Login successful", authService.login(request));
     }
 }

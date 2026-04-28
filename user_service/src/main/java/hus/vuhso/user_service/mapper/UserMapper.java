@@ -7,9 +7,11 @@ public class UserMapper {
 
     public static UserProfileResponse mapToResponse (User user){
         return UserProfileResponse.builder()
+                .id(user.getId())
                 .username(user.getUsername())
                 .email(user.getEmail())
                 .role(user.getRole())
+                .fileId(user.getFileId())
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .build();

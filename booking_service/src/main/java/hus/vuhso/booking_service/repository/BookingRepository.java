@@ -1,19 +1,27 @@
 package hus.vuhso.booking_service.repository;
 
 import hus.vuhso.booking_service.entity.Booking;
-import org.springframework.data.jpa.repository.EntityGraph;
+import hus.vuhso.booking_service.entity.role.BookingStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
+    @Query("SELECT b FROM Booking b WHERE b.status = :status AND b.expiresAt < :now")
+    List<Booking> findExpiredPendingBookings(@Param("status") BookingStatus status, @Param("now") LocalDateTime now);
 
-    @EntityGraph(attributePaths = { "items" })
-    Optional<Booking> findWithItemsById(Long id);
+    default List<Booking> findExpiredPendingBookings(LocalDateTime now) {
+        return findExpiredPendingBookings(BookingStatus.PENDING, now);
+    }
+
+    @Query("SELECT b FROM Booking b LEFT JOIN FETCH b.items WHERE b.id = :id")
+    java.util.Optional<Booking> findWithItemsById(@Param("id") Long id);
 
     List<Booking> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

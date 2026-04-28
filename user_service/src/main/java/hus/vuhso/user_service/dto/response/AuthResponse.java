@@ -8,6 +8,7 @@ import lombok.Data;
 @Builder
 @AllArgsConstructor
 public class AuthResponse {
+    private Long id;
     private String username;
     private String role;
     private String email;

@@ -28,7 +28,7 @@ public class SwaggerConfig {
                                 .name("MIT License")))
                 .servers(List.of(
                         new Server()
-                                .url("http://localhost:8081")
+                                .url("http://localhost:8082")
                                 .description("Local Development Server")));
     }
 }

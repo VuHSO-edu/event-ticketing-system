@@ -98,4 +98,29 @@ public class EventController {
             @Valid @RequestBody List<@Valid CreateTicketTierRequest> tiers) {
         return BaseResponse.success("Ticket tiers added successfully", eventService.addTicketTiers(id, tiers));
     }
+
+    @Operation(summary = "Update an event", description = "Updates an existing event. Requires Admin or Organizer role.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Event updated successfully", content = @Content(schema = @Schema(implementation = BaseResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Event not found", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Invalid request body", content = @Content)
+    })
+    @PutMapping("/{id}")
+    public BaseResponse<EventResponse> updateEvent(
+            @Parameter(description = "Event ID", required = true) @PathVariable Long id,
+            @Valid @RequestBody CreateEventRequest request) {
+        return BaseResponse.success("Event updated successfully", eventService.updateEvent(id, request));
+    }
+
+    @Operation(summary = "Delete an event", description = "Deletes an event. Requires Admin role.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Event deleted successfully", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Event not found", content = @Content)
+    })
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEvent(
+            @Parameter(description = "Event ID", required = true) @PathVariable Long id) {
+        eventService.deleteEvent(id);
+    }
 }

@@ -25,7 +25,7 @@ public class SwaggerConfig {
                                 .email("vuhso@hus.edu.vn")))
                 .servers(List.of(
                         new Server()
-                                .url("http://localhost:8082")
+                                .url("http://localhost:8083")
                                 .description("Local Development Server")));
     }
 }

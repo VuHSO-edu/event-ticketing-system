@@ -71,4 +71,28 @@ public class BookingController {
             @Parameter(description = "User ID injected by API Gateway", required = true, example = "42") @RequestHeader("X-User-Id") Long userId) {
         return BaseResponse.success(bookingService.getMyBookings(userId));
     }
+
+    @Operation(summary = "Cancel a booking", description = "Cancels a PENDING booking and restores ticket quantities. Requires authentication.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Booking cancelled successfully", content = @Content(schema = @Schema(implementation = BaseResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Booking not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Booking cannot be cancelled (not pending)", content = @Content)
+    })
+    @PutMapping("/{id}/cancel")
+    public BaseResponse<BookingResponse> cancelBooking(
+            @Parameter(description = "Booking ID", required = true) @PathVariable Long id) {
+        return BaseResponse.success("Booking cancelled successfully", bookingService.cancelBooking(id));
+    }
+
+    @Operation(summary = "Expire a booking", description = "Marks an expired PENDING booking as EXPIRED and restores tickets. Called by scheduler.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Booking expired", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Booking not found", content = @Content)
+    })
+    @PutMapping("/{id}/expire")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void expireBooking(
+            @Parameter(description = "Booking ID", required = true) @PathVariable Long id) {
+        bookingService.expireBooking(id);
+    }
 }

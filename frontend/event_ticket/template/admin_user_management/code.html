@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>User Management - TicketFlow Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#434656",
+                        "surface-container-lowest": "#0c0e17",
+                        "primary": "#b8c3ff",
+                        "on-secondary": "#2d2f42",
+                        "on-tertiary": "#233144",
+                        "surface": "#11131c",
+                        "secondary-container": "#46485c",
+                        "on-tertiary-fixed-variant": "#3a485c",
+                        "inverse-surface": "#e2e1ef",
+                        "secondary-fixed": "#e0e0fa",
+                        "tertiary-fixed-dim": "#b9c7e0",
+                        "tertiary-fixed": "#d5e3fd",
+                        "on-surface-variant": "#c4c5d9",
+                        "on-error": "#690005",
+                        "on-primary": "#002388",
+                        "inverse-primary": "#124af0",
+                        "on-secondary-fixed-variant": "#444559",
+                        "surface-bright": "#373943",
+                        "background": "#11131c",
+                        "on-secondary-fixed": "#181a2c",
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#dde1ff",
+                        "on-background": "#e2e1ef",
+                        "surface-tint": "#b8c3ff",
+                        "surface-variant": "#33343e",
+                        "surface-container-low": "#191b24",
+                        "on-surface": "#e2e1ef",
+                        "outline": "#8e90a2",
+                        "error-container": "#93000a",
+                        "secondary": "#c4c5dd",
+                        "surface-container-highest": "#33343e",
+                        "on-tertiary-fixed": "#0d1c2f",
+                        "surface-dim": "#11131c",
+                        "primary-fixed-dim": "#b8c3ff",
+                        "primary-container": "#2e5bff",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-high": "#282933",
+                        "surface-container": "#1d1f29",
+                        "inverse-on-surface": "#2e303a",
+                        "on-tertiary-container": "#eaf0ff",
+                        "on-primary-fixed": "#001356",
+                        "secondary-fixed-dim": "#c4c5dd",
+                        "tertiary": "#b9c7e0",
+                        "on-secondary-container": "#b6b6cf",
+                        "on-primary-container": "#efefff",
+                        "tertiary-container": "#606e84",
+                        "on-primary-fixed-variant": "#0035be"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "gutter": "24px",
+                        "margin": "48px",
+                        "xs": "8px",
+                        "sm": "12px",
+                        "base": "4px",
+                        "xl": "32px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "display-xl": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", { "lineHeight": "1", "fontWeight": "500" }],
+                        "label-md": ["14px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "display-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col md:flex-row">
+<!-- Mobile TopNavBar -->
+<header class="bg-surface-container/80 backdrop-blur-md text-primary font-body-sm fixed top-0 w-full z-50 md:hidden flex justify-between items-center px-6 h-16 shadow-lg shadow-primary-container/10 border-b border-surface-variant">
+<div class="text-xl font-black tracking-tighter text-on-background">TicketFlow</div>
+<div class="flex items-center gap-4">
+<button class="text-outline hover:text-on-background transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<button class="text-outline hover:text-on-background transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar (Desktop) -->
+<nav class="bg-[#1A1C2E] text-primary font-label-md h-screen w-64 border-r border-slate-800 flex flex-col fixed left-0 top-0 overflow-y-auto hidden lg:flex z-40">
+<div class="p-lg border-b border-slate-800 flex items-center gap-sm">
+<img alt="Organization Logo" class="w-10 h-10 rounded-lg object-cover" data-alt="Abstract modern corporate logo with geometric shapes in electric blue and slate gray, sleek and professional" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjvJEYHNTaPb3U2qzeNInY4TNu78grgliv2Po8xJig8GS5wV9ezbj7gPCpLKU4MnoVGOP42z8pPurzok6WY3fR2fqRNnKwl2yTZSP54yZ0UZtp2Tk5G8pk_qKemT52VmryOP_o3x-8RsyjwcAFXfjJmOR2fvlfoH0YtplXt2fCsSQfD4_SlzMAMBno8wcMecOh6Wz7PWa6keGupqOraZ4Bt7ohp6eHfXePo633QLBRFjV_P5pae3vzqzVsCEHwjTGGyl8obrRlg2w"/>
+<div>
+<div class="text-lg font-bold text-white leading-tight">Admin Console</div>
+<div class="text-label-sm text-outline font-label-sm">Enterprise Tier</div>
+</div>
+</div>
+<div class="flex-1 py-lg flex flex-col gap-base">
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="explore">explore</span>
+                Discovery
+            </a>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="confirmation_number">confirmation_number</span>
+                My Bookings
+            </a>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="confirmation_number">confirmation_number</span>
+                Event Management
+            </a>
+<a class="bg-blue-600/10 text-blue-500 border-l-4 border-blue-600 px-4 py-3 flex items-center gap-3 transition-all active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="group" data-weight="fill" style="font-variation-settings: 'FILL' 1;">group</span>
+                User Directory
+            </a>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="monitoring">monitoring</span>
+                Analytics
+            </a>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="payments">payments</span>
+                Financials
+            </a>
+</div>
+<div class="p-lg border-t border-slate-800 flex flex-col gap-sm">
+<button class="bg-primary-container text-on-primary-container font-label-md py-sm px-md rounded-lg hover:bg-primary-container/90 transition-colors w-full text-center">
+                Upgrade Plan
+            </button>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-2 flex items-center gap-3 transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="help">help</span>
+                Help Center
+            </a>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-2 flex items-center gap-3 transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="logout">logout</span>
+                Logout
+            </a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-1 lg:ml-64 pt-16 md:pt-0 p-lg md:p-margin max-w-[1440px] mx-auto w-full">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-lg mb-xl">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-background mb-base">User Directory</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Manage platform access, roles, and user accounts.</p>
+</div>
+<div class="flex flex-col sm:flex-row gap-sm w-full md:w-auto">
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg" data-icon="search">search</span>
+<input class="w-full bg-surface border border-outline-variant rounded-lg pl-10 pr-4 py-2 font-body-sm text-body-sm text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all outline-none placeholder-outline" placeholder="Search users..." type="text"/>
+</div>
+<button class="bg-primary-container text-on-primary-container font-label-md text-label-md px-md py-2 rounded-lg hover:bg-primary-container/90 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary-container/10 active:scale-95 duration-150 whitespace-nowrap">
+<span class="material-symbols-outlined text-lg" data-icon="add">add</span>
+                    Add User
+                </button>
+</div>
+</div>
+<!-- Data Table Card -->
+<div class="bg-[#1A1C2E] border border-[#2D3748] rounded-xl overflow-hidden shadow-lg shadow-primary-container/5">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-[#2D3748] bg-[#1A1C2E]">
+<th class="font-label-md text-label-md text-on-surface-variant px-lg py-md whitespace-nowrap">User</th>
+<th class="font-label-md text-label-md text-on-surface-variant px-lg py-md whitespace-nowrap">Role</th>
+<th class="font-label-md text-label-md text-on-surface-variant px-lg py-md whitespace-nowrap">Status</th>
+<th class="font-label-md text-label-md text-on-surface-variant px-lg py-md whitespace-nowrap">Joined Date</th>
+<th class="font-label-md text-label-md text-on-surface-variant px-lg py-md whitespace-nowrap text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm divide-y divide-[#2D3748]/50">
+<!-- Row 1 -->
+<tr class="bg-[#1A1C2E] hover:bg-[#151724] transition-colors group relative">
+<td class="px-lg py-md">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-transparent group-hover:bg-primary-container transition-colors"></div>
+<div class="flex items-center gap-sm">
+<img alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-outline-variant" data-alt="Professional headshot of a young man with short brown hair, wearing a dark blue button-down shirt, neutral grey background, corporate style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqsM4puxuwAex3rmuf6dn067JeqEkxBRndmpQ56L9t9TtjyUcUFeeYBUxQZbiVvUmsOVeubX5XrnLYGN75T71VcwPSUOnEh_P21rsOi807H-d_0tRWwzmD-YD65C8vg2sOcsILYhN68Pn6C4NNwCLqc3YNxeAac81Vc7-IvxMBx-e2W_4Y8STzjXejaF1zO87yXibkO5pG3LdOEOBY4nZEkTyp0kiDRYQ_6zyjzDuwfXhEHU2SqlLz9KKuZpqlKwZOjq5vOtll-jI"/>
+<div>
+<div class="font-label-md text-on-surface">Alex Thompson</div>
+<div class="text-on-surface-variant text-xs">alex.t@ticketflow.com</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-md text-on-surface">Admin</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-primary-container/10 text-primary-container font-label-sm text-label-sm">Active</span>
+</td>
+<td class="px-lg py-md text-on-surface-variant">Oct 12, 2023</td>
+<td class="px-lg py-md text-right">
+<div class="flex items-center justify-end gap-xs opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 text-outline hover:text-primary transition-colors rounded-md hover:bg-surface-variant" title="View Profile">
+<span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span>
+</button>
+<button class="p-1.5 text-outline hover:text-primary transition-colors rounded-md hover:bg-surface-variant" title="Edit Role">
+<span class="material-symbols-outlined text-lg" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 text-outline hover:text-error transition-colors rounded-md hover:bg-error-container/20" title="Delete">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="bg-[#151724] hover:bg-[#1A1C2E] transition-colors group relative">
+<td class="px-lg py-md">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-transparent group-hover:bg-primary-container transition-colors"></div>
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center font-label-md text-primary-container border border-outline-variant">
+                                        SJ
+                                    </div>
+<div>
+<div class="font-label-md text-on-surface">Sarah Jenkins</div>
+<div class="text-on-surface-variant text-xs">s.jenkins@example.com</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-md text-on-surface">Organizer</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-primary-container/10 text-primary-container font-label-sm text-label-sm">Active</span>
+</td>
+<td class="px-lg py-md text-on-surface-variant">Nov 05, 2023</td>
+<td class="px-lg py-md text-right">
+<div class="flex items-center justify-end gap-xs opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 text-outline hover:text-primary transition-colors rounded-md hover:bg-surface-variant" title="View Profile">
+<span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span>
+</button>
+<button class="p-1.5 text-outline hover:text-primary transition-colors rounded-md hover:bg-surface-variant" title="Edit Role">
+<span class="material-symbols-outlined text-lg" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 text-outline hover:text-error transition-colors rounded-md hover:bg-error-container/20" title="Delete">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="bg-[#1A1C2E] hover:bg-[#151724] transition-colors group relative">
+<td class="px-lg py-md">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-transparent group-hover:bg-primary-container transition-colors"></div>
+<div class="flex items-center gap-sm">
+<img alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-outline-variant" data-alt="Portrait of a young woman with curly hair, soft natural lighting, looking directly at camera, neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtsJnGNGQ9oPL3tczd0JDlxZjF19uriK8eBTglFol2W1xnDUTaXL3i81yUzqmpip2wVJOJP87_tcfsgsucptXM0OTpYwui6nkvM-ShIzD5QmKg5A5KNRwfvYQeNetbNcNAxZCxH8Q3EpFQEW8mrtRLUxKi1_jF_pTqGahdRF79hhuatoA0CNwlgb-9ng6qTAk7CI1FAjV2N_pekKBXZqbELO52PvZ7x7MdvyjaC92FnzyJ5fJxs0vl6kNSP03wrlfN0K7S1CB18PM"/>
+<div>
+<div class="font-label-md text-on-surface">Mia Chen</div>
+<div class="text-on-surface-variant text-xs">mia.chen@agency.com</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-md text-on-surface">Agent</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-outline-variant/30 text-on-surface-variant font-label-sm text-label-sm">Offline</span>
+</td>
+<td class="px-lg py-md text-on-surface-variant">Jan 18, 2024</td>
+<td class="px-lg py-md text-right">
+<div class="flex items-center justify-end gap-xs opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 text-outline hover:text-primary transition-colors rounded-md hover:bg-surface-variant" title="View Profile">
+<span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span>
+</button>
+<button class="p-1.5 text-outline hover:text-primary transition-colors rounded-md hover:bg-surface-variant" title="Edit Role">
+<span class="material-symbols-outlined text-lg" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 text-outline hover:text-error transition-colors rounded-md hover:bg-error-container/20" title="Delete">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="bg-[#151724] hover:bg-[#1A1C2E] transition-colors group relative">
+<td class="px-lg py-md">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-transparent group-hover:bg-primary-container transition-colors"></div>
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center font-label-md text-primary-container border border-outline-variant">
+                                        MR
+                                    </div>
+<div>
+<div class="font-label-md text-on-surface opacity-50">Marcus Reed</div>
+<div class="text-on-surface-variant text-xs opacity-50">m.reed@suspended.net</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-md text-on-surface opacity-50">Viewer</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-error-container/20 text-error font-label-sm text-label-sm">Suspended</span>
+</td>
+<td class="px-lg py-md text-on-surface-variant opacity-50">Feb 02, 2024</td>
+<td class="px-lg py-md text-right">
+<div class="flex items-center justify-end gap-xs opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 text-outline hover:text-primary transition-colors rounded-md hover:bg-surface-variant" title="View Profile">
+<span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span>
+</button>
+<button class="p-1.5 text-outline hover:text-primary transition-colors rounded-md hover:bg-surface-variant" title="Edit Role">
+<span class="material-symbols-outlined text-lg" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 text-outline hover:text-error transition-colors rounded-md hover:bg-error-container/20" title="Delete">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="border-t border-[#2D3748] px-lg py-sm flex items-center justify-between bg-[#1A1C2E]">
+<div class="font-body-sm text-on-surface-variant">Showing 1 to 4 of 128 users</div>
+<div class="flex items-center gap-2">
+<button class="p-2 text-outline hover:text-on-surface disabled:opacity-50 transition-colors" disabled="">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-md bg-primary-container text-on-primary-container font-label-sm flex items-center justify-center">1</button>
+<button class="w-8 h-8 rounded-md hover:bg-surface-variant text-on-surface font-label-sm flex items-center justify-center transition-colors">2</button>
+<button class="w-8 h-8 rounded-md hover:bg-surface-variant text-on-surface font-label-sm flex items-center justify-center transition-colors">3</button>
+<span class="text-on-surface-variant">...</span>
+<button class="p-2 text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</body></html>

@@ -31,10 +31,17 @@ public class Event {
     @Column(name = "location", nullable = false)
     private String location;
 
-    @Column(name = "envent_date", nullable = false)
-    private LocalDateTime enventDate;
+    @Column(name = "event_date", nullable = false)
+    private LocalDateTime eventDate;
 
-    @Column(name = "envent_status", nullable = false)
+    @Column(name = "event_status", nullable = false)
     @Enumerated(EnumType.STRING)
-    private EventStatus enventStatus;
+    private EventStatus eventStatus;
+
+    @Column(name = "file_id")
+    private Long fileId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "file_id", insertable = false, updatable = false)
+    private ResFile file;
 }

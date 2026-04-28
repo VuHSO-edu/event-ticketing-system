@@ -103,4 +103,54 @@ public class BookingServiceImpl implements BookingService {
                 .map(BookingMapper::mapToSummaryResponse)
                 .toList();
     }
+
+    // ─── PUT /api/bookings/{id}/cancel ────────────────────────────────────
+
+    @Override
+    @Transactional
+    public BookingResponse cancelBooking(Long bookingId) {
+        Booking booking = bookingRepository.findWithItemsById(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Booking not found: " + bookingId));
+
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending bookings can be cancelled. Current status: " + booking.getStatus());
+        }
+
+        for (BookingItem item : booking.getItems()) {
+            TicketTier tier = ticketTierRepository.findByIdForUpdate(item.getTicketTierId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Ticket tier not found: " + item.getTicketTierId()));
+            tier.setAvailableQuantity(tier.getAvailableQuantity() + item.getQuantity());
+            ticketTierRepository.save(tier);
+        }
+
+        booking.setStatus(BookingStatus.CANCELLED);
+        Booking saved = bookingRepository.save(booking);
+        return BookingMapper.mapToResponse(saved);
+    }
+
+    // ─── PUT /api/bookings/{id}/expire ─────────────────────────────────────
+
+    @Override
+    @Transactional
+    public void expireBooking(Long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Booking not found: " + bookingId));
+
+        if (booking.getStatus() == BookingStatus.PENDING) {
+            for (BookingItem item : booking.getItems()) {
+                TicketTier tier = ticketTierRepository.findByIdForUpdate(item.getTicketTierId())
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND, "Ticket tier not found: " + item.getTicketTierId()));
+                tier.setAvailableQuantity(tier.getAvailableQuantity() + item.getQuantity());
+                ticketTierRepository.save(tier);
+            }
+            booking.setStatus(BookingStatus.EXPIRED);
+            bookingRepository.save(booking);
+        }
+    }
 }

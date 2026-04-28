@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Login - TicketFlow</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#434656",
+                        "surface-container-lowest": "#0c0e17",
+                        "primary": "#b8c3ff",
+                        "on-secondary": "#2d2f42",
+                        "on-tertiary": "#233144",
+                        "surface": "#11131c",
+                        "secondary-container": "#46485c",
+                        "on-tertiary-fixed-variant": "#3a485c",
+                        "inverse-surface": "#e2e1ef",
+                        "secondary-fixed": "#e0e0fa",
+                        "tertiary-fixed-dim": "#b9c7e0",
+                        "tertiary-fixed": "#d5e3fd",
+                        "on-surface-variant": "#c4c5d9",
+                        "on-error": "#690005",
+                        "on-primary": "#002388",
+                        "inverse-primary": "#124af0",
+                        "on-secondary-fixed-variant": "#444559",
+                        "surface-bright": "#373943",
+                        "background": "#11131c",
+                        "on-secondary-fixed": "#181a2c",
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#dde1ff",
+                        "on-background": "#e2e1ef",
+                        "surface-tint": "#b8c3ff",
+                        "surface-variant": "#33343e",
+                        "surface-container-low": "#191b24",
+                        "on-surface": "#e2e1ef",
+                        "outline": "#8e90a2",
+                        "error-container": "#93000a",
+                        "secondary": "#c4c5dd",
+                        "surface-container-highest": "#33343e",
+                        "on-tertiary-fixed": "#0d1c2f",
+                        "surface-dim": "#11131c",
+                        "primary-fixed-dim": "#b8c3ff",
+                        "primary-container": "#2e5bff",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-high": "#282933",
+                        "surface-container": "#1d1f29",
+                        "inverse-on-surface": "#2e303a",
+                        "on-tertiary-container": "#eaf0ff",
+                        "on-primary-fixed": "#001356",
+                        "secondary-fixed-dim": "#c4c5dd",
+                        "tertiary": "#b9c7e0",
+                        "on-secondary-container": "#b6b6cf",
+                        "on-primary-container": "#efefff",
+                        "tertiary-container": "#606e84",
+                        "on-primary-fixed-variant": "#0035be"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "gutter": "24px",
+                        "margin": "48px",
+                        "xs": "8px",
+                        "sm": "12px",
+                        "base": "4px",
+                        "xl": "32px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "display-xl": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", { "lineHeight": "1", "fontWeight": "500" }],
+                        "label-md": ["14px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "display-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex items-center justify-center p-md">
+<div class="w-full max-w-md bg-surface-container-low rounded-xl shadow-2xl border border-surface-variant p-xl relative overflow-hidden">
+<div class="absolute -top-32 -left-32 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-32 -right-32 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="relative z-10">
+<div class="text-center mb-xl">
+<h1 class="text-white font-headline-lg font-black tracking-tighter text-3xl mb-xs">TicketFlow</h1>
+<p class="font-body-sm text-on-surface-variant">Sign in to manage your events.</p>
+</div>
+<form class="space-y-lg">
+<div class="space-y-xs">
+<label class="block font-label-sm text-on-surface" for="email">Email Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline">mail</span>
+<input class="w-full bg-surface border border-surface-variant rounded-lg pl-10 pr-sm py-sm font-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors placeholder:text-outline-variant" id="email" placeholder="admin@ticketflow.com" type="email"/>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between items-center">
+<label class="block font-label-sm text-on-surface" for="password">Password</label>
+<a class="font-label-sm text-primary hover:text-primary-fixed transition-colors" href="#">Forgot password?</a>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline">lock</span>
+<input class="w-full bg-surface border border-surface-variant rounded-lg pl-10 pr-sm py-sm font-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors placeholder:text-outline-variant" id="password" placeholder="••••••••" type="password"/>
+</div>
+</div>
+<div class="flex items-center">
+<input class="w-4 h-4 rounded border-surface-variant bg-surface text-primary focus:ring-primary focus:ring-offset-background" id="remember" type="checkbox"/>
+<label class="ml-2 block font-body-sm text-on-surface-variant" for="remember">Remember me</label>
+</div>
+<button class="w-full bg-primary-container text-on-primary-container font-label-md py-sm rounded-lg hover:bg-primary-container/90 active:scale-[0.98] transition-all flex justify-center items-center gap-2" type="submit">
+                    Sign In
+                    <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</form>
+<div class="mt-lg">
+<div class="relative">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-surface-variant"></div>
+</div>
+<div class="relative flex justify-center text-sm">
+<span class="px-2 bg-surface-container-low font-body-sm text-outline">Or continue with</span>
+</div>
+</div>
+<div class="mt-lg grid grid-cols-2 gap-sm">
+<button class="flex items-center justify-center gap-2 w-full bg-surface border border-surface-variant font-label-sm text-on-surface py-sm rounded-lg hover:bg-surface-variant transition-colors">
+<img alt="Google" class="w-4 h-4" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEgF-RaGiJDYkcqzd_wjG19FOrjTk6y3G3D7LLeexaNb1ych0zzAzl4moIPVIMYax0MEmqKyUt0agtyCpHuJAGhtSsyzCHBy55nuru9dZv1_cKu7t2TTlNBKR007lmQrc90cEVW6OY2C_XEW2y68mcmeaC7zV049YbO-E8qnLJUMKSsywL4GTFS690lMH2rcuczd4G8SW811jgnq_xssqcMi8Mk7DUNl-1DULE2j1bdlNPkK64pR20a8Z2PJVlk6AM42xUHqkpKKA"/>
+                        Google
+                    </button>
+<button class="flex items-center justify-center gap-2 w-full bg-surface border border-surface-variant font-label-sm text-on-surface py-sm rounded-lg hover:bg-surface-variant transition-colors">
+<img alt="Apple" class="w-4 h-4 invert" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDF2q61rgqrMYPwK3-f9xzzJB9WhoN_JtvTi4iYhWcNk3LAnmUE6QhLrMR0W5oG_dmyVCx6RX5qkjsZyMKelMJCO1ESJxEPZFGl0dUK7D-mMQbnID4Xts0UggOCYMcShJIR1U7x6-0nfcVAkA-GNPBiy2EP3Ox7c7wZ6x9WVEZLkMMlmIxS16RxjBoJC9DNAGISCqq_bo-KVSNKF0jv5i6pkHUA1mLbxAn0gygevXBqW9Yn4KEbXA_c7PVfmJZq-_rcjKyjMc1KAc"/>
+                        Apple
+                    </button>
+</div>
+</div>
+<p class="mt-xl text-center font-body-sm text-on-surface-variant">
+                Don't have an account? 
+                <a class="font-label-sm text-primary hover:text-primary-fixed transition-colors" href="#">Register here</a>
+</p>
+</div>
+</div>
+</body></html>

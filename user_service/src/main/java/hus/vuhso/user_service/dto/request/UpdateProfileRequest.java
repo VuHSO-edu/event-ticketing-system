@@ -9,4 +9,6 @@ public class UpdateProfileRequest {
     @Email(message = "Email không hợp lệ")
     @NotBlank(message = "Email không được để trống")
     private String email;
+
+    private Long fileId;
 }

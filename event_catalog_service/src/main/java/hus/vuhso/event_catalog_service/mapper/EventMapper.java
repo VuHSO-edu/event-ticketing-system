@@ -10,32 +10,31 @@ import java.util.List;
 
 public class EventMapper {
 
-    /** List view — no ticket tiers */
     public static EventResponse mapToResponse(Event event) {
         return EventResponse.builder()
                 .id(event.getId())
                 .title(event.getTitle())
                 .description(event.getDescription())
                 .location(event.getLocation())
-                .enventDate(event.getEnventDate())
-                .enventStatus(event.getEnventStatus())
+                .eventDate(event.getEventDate())
+                .eventStatus(event.getEventStatus())
+                .fileId(event.getFileId())
                 .build();
     }
 
-    /** Detail view — includes ticket tiers */
     public static EventDetailResponse mapToDetailResponse(Event event, List<TicketTiers> tiers) {
         return EventDetailResponse.builder()
                 .id(event.getId())
                 .title(event.getTitle())
                 .description(event.getDescription())
                 .location(event.getLocation())
-                .enventDate(event.getEnventDate())
-                .enventStatus(event.getEnventStatus())
+                .eventDate(event.getEventDate())
+                .eventStatus(event.getEventStatus())
+                .fileId(event.getFileId())
                 .ticketTiers(tiers.stream().map(EventMapper::mapToTierResponse).toList())
                 .build();
     }
 
-    /** Single tier mapping */
     public static TicketTierResponse mapToTierResponse(TicketTiers tier) {
         return TicketTierResponse.builder()
                 .id(tier.getId())

@@ -23,4 +23,10 @@ public interface EventService {
 
     /** POST /api/events/{id}/tiers — add ticket tiers to an event */
     List<TicketTierResponse> addTicketTiers(Long eventId, List<CreateTicketTierRequest> tiers);
+
+    /** PUT /api/events/{id} — update an existing event */
+    EventResponse updateEvent(Long id, CreateEventRequest request);
+
+    /** DELETE /api/events/{id} — delete an event */
+    void deleteEvent(Long id);
 }

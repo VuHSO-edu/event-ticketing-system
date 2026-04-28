@@ -1,0 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-on-background antialiased font-body-md;
+  }
+
+  h1 {
+    @apply font-display-xl text-display-xl;
+  }
+
+  h2 {
+    @apply font-headline-lg text-headline-lg;
+  }
+
+  h3 {
+    @apply font-headline-md text-headline-md;
+  }
+
+  p {
+    @apply font-body-md text-body-md;
+  }
+
+  label {
+    @apply font-label-md text-label-md;
+  }
+}
+
+/* Utility Classes */
+
+.app {
+  @apply min-h-screen;
+}
+
+.app-header {
+  @apply bg-surface-container-low border-b border-surface-variant sticky top-0 z-50;
+}
+
+.app-header nav {
+  @apply max-w-[1440px] mx-auto p-gutter flex justify-between items-center;
+}
+
+.nav-logo {
+  @apply text-headline-md font-bold text-primary;
+}
+
+.nav-links {
+  @apply flex gap-lg;
+}
+
+.nav-links a {
+  @apply text-on-surface-variant hover:text-primary transition-colors;
+}
+
+.app-main {
+  @apply max-w-[1440px] mx-auto p-margin;
+}
+
+/* Status Badges */
+.status-badge {
+  @apply inline-flex items-center px-md py-sm rounded-full text-label-sm font-label-sm;
+}
+
+.status-badge.pending {
+  @apply bg-secondary-container/20 text-secondary;
+}
+
+.status-badge.paid {
+  @apply bg-emerald-500/20 text-emerald-400;
+}
+
+.status-badge.cancelled,
+.status-badge.expired {
+  @apply bg-error/20 text-error;
+}
+
+/* Loading & Error States */
+.loading,
+.error {
+  @apply text-center p-margin text-headline-md;
+}
+
+.error {
+  @apply text-error;
+}
+
+.no-events,
+.no-bookings {
+  @apply text-center text-on-surface-variant p-margin;
+}

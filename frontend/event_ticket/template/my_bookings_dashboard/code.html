@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>User Dashboard - My Bookings | TicketFlow</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "outline-variant": "#434656",
+                    "surface-container-lowest": "#0c0e17",
+                    "primary": "#b8c3ff",
+                    "on-secondary": "#2d2f42",
+                    "on-tertiary": "#233144",
+                    "surface": "#11131c",
+                    "secondary-container": "#46485c",
+                    "on-tertiary-fixed-variant": "#3a485c",
+                    "inverse-surface": "#e2e1ef",
+                    "secondary-fixed": "#e0e0fa",
+                    "tertiary-fixed-dim": "#b9c7e0",
+                    "tertiary-fixed": "#d5e3fd",
+                    "on-surface-variant": "#c4c5d9",
+                    "on-error": "#690005",
+                    "on-primary": "#002388",
+                    "inverse-primary": "#124af0",
+                    "on-secondary-fixed-variant": "#444559",
+                    "surface-bright": "#373943",
+                    "background": "#11131c",
+                    "on-secondary-fixed": "#181a2c",
+                    "error": "#ffb4ab",
+                    "primary-fixed": "#dde1ff",
+                    "on-background": "#e2e1ef",
+                    "surface-tint": "#b8c3ff",
+                    "surface-variant": "#33343e",
+                    "surface-container-low": "#191b24",
+                    "on-surface": "#e2e1ef",
+                    "outline": "#8e90a2",
+                    "error-container": "#93000a",
+                    "secondary": "#c4c5dd",
+                    "surface-container-highest": "#33343e",
+                    "on-tertiary-fixed": "#0d1c2f",
+                    "surface-dim": "#11131c",
+                    "primary-fixed-dim": "#b8c3ff",
+                    "primary-container": "#2e5bff",
+                    "on-error-container": "#ffdad6",
+                    "surface-container-high": "#282933",
+                    "surface-container": "#1d1f29",
+                    "inverse-on-surface": "#2e303a",
+                    "on-tertiary-container": "#eaf0ff",
+                    "on-primary-fixed": "#001356",
+                    "secondary-fixed-dim": "#c4c5dd",
+                    "tertiary": "#b9c7e0",
+                    "on-secondary-container": "#b6b6cf",
+                    "on-primary-container": "#efefff",
+                    "tertiary-container": "#606e84",
+                    "on-primary-fixed-variant": "#0035be"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "24px",
+                    "gutter": "24px",
+                    "margin": "48px",
+                    "xs": "8px",
+                    "sm": "12px",
+                    "base": "4px",
+                    "xl": "32px",
+                    "md": "16px"
+            },
+            "fontFamily": {
+                    "label-sm": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "display-xl": ["Inter"]
+            },
+            "fontSize": {
+                    "label-sm": ["12px", {"lineHeight": "1", "fontWeight": "500"}],
+                    "label-md": ["14px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "display-xl": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body { background-color: #0F111A; }
+    </style>
+</head>
+<body class="text-on-background font-body-md h-screen flex overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-[#1A1C2E] h-screen w-64 border-r border-slate-800 flex flex-col fixed left-0 top-0 overflow-y-auto hidden lg:flex flex-col z-40">
+<div class="p-6 border-b border-slate-800 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-lg overflow-hidden">
+<img alt="Organization Logo" class="w-full h-full object-cover" data-alt="Abstract modern corporate logo design with geometric shapes in blue tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6tPUk994YbrzrFtSc3aQXkFvr1LGIhGjzNT_Nw71J9FP81Ztfdb5Qp4dnUcglgnh1cjx6Kl7lFZTI4T5EfUpGGtvpTwWdS9hYNAll5KTl0sE-HHoo_FaFTzvJUoyDjMZlax0_0JCNAZLIyg5i8SatRr7NZ1lgb7qFGPXPlpSGxXL2MNZD6CQ61MTil_bWPzgO2XYEL8qzUzCtm3BIFSM7AXVUUpKz8XKeNeYMjZVcQWtGbTzS3yFHCsqhP2Y3PqB--VG6mCwhXdM"/>
+</div>
+<div>
+<h2 class="text-lg font-bold text-white font-label-md text-label-md">Admin Console</h2>
+<p class="text-slate-400 font-label-sm text-label-sm">Enterprise Tier</p>
+</div>
+</div>
+<nav class="flex-1 py-6 px-3 space-y-2">
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 transition-all rounded-DEFAULT font-inter text-sm font-medium" href="#">
+<span class="material-symbols-outlined text-lg">explore</span>
+<span>Discovery</span>
+</a>
+<a class="bg-blue-600/10 text-blue-500 border-l-4 border-blue-600 px-4 py-3 flex items-center gap-3 active:translate-x-1 duration-200 rounded-DEFAULT font-inter text-sm font-medium" href="#">
+<span class="material-symbols-outlined text-lg">confirmation_number</span>
+<span>My Bookings</span>
+</a>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 transition-all rounded-DEFAULT font-inter text-sm font-medium" href="#">
+<span class="material-symbols-outlined text-lg">confirmation_number</span>
+<span>Event Management</span>
+</a>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 transition-all rounded-DEFAULT font-inter text-sm font-medium" href="#">
+<span class="material-symbols-outlined text-lg">group</span>
+<span>User Directory</span>
+</a>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 transition-all rounded-DEFAULT font-inter text-sm font-medium" href="#">
+<span class="material-symbols-outlined text-lg">monitoring</span>
+<span>Analytics</span>
+</a>
+<a class="text-slate-400 hover:bg-slate-800/50 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-slate-800/80 transition-all rounded-DEFAULT font-inter text-sm font-medium" href="#">
+<span class="material-symbols-outlined text-lg">payments</span>
+<span>Financials</span>
+</a>
+</nav>
+<div class="p-4 border-t border-slate-800">
+<button class="w-full bg-primary-container text-on-primary-container hover:bg-primary-container/90 py-2 rounded-DEFAULT font-label-md text-label-md transition-colors mb-4">
+                Upgrade Plan
+            </button>
+<div class="space-y-1">
+<a class="text-slate-400 hover:text-white px-4 py-2 flex items-center gap-3 transition-colors rounded-DEFAULT font-inter text-sm font-medium" href="#">
+<span class="material-symbols-outlined text-lg">help</span>
+<span>Help Center</span>
+</a>
+<a class="text-slate-400 hover:text-white px-4 py-2 flex items-center gap-3 transition-colors rounded-DEFAULT font-inter text-sm font-medium" href="#">
+<span class="material-symbols-outlined text-lg">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col lg:ml-64 relative overflow-hidden h-full">
+<!-- TopNavBar (Mobile Only / Responsive Header) -->
+<header class="bg-slate-900/80 backdrop-blur-md fixed top-0 w-full lg:w-[calc(100%-16rem)] z-50 border-b border-slate-800 flex justify-between items-center px-6 h-16 shadow-lg shadow-blue-900/10 lg:hidden">
+<div class="flex items-center gap-4">
+<span class="text-xl font-black tracking-tighter text-white font-inter antialiased">TicketFlow</span>
+</div>
+<div class="flex items-center gap-4 text-blue-500">
+<span class="material-symbols-outlined hover:bg-slate-800/50 rounded-lg transition-all p-2 cursor-pointer active:scale-95 duration-150">notifications</span>
+<span class="material-symbols-outlined hover:bg-slate-800/50 rounded-lg transition-all p-2 cursor-pointer active:scale-95 duration-150">settings</span>
+<div class="w-8 h-8 rounded-full bg-slate-700 overflow-hidden ml-2 cursor-pointer border border-slate-600">
+<img alt="User Profile Avatar" class="w-full h-full object-cover" data-alt="Portrait of a young man with glasses smiling slightly" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBt2aiMdxJJ0vRkZqJpdqNPWF8_10goE3GgMq1B0Kx_j_I1n-kozEBVtNQOr6huAKVOLflJnkwwLabDjY6A6bojVxjw1B_yTjNrMkqkNSIetQLOgHtbo1NTkLAQhT2jRDlr7MnHQiouucCfV7sSglYFmvLeMf5mk3GN5pYekImXkD_d0kGl9LpfxkTbqTsgEE3AJ6tj-dHzVlrcYpy9Y0Q6q_NfF4S6vHHgZGangxnezsuN_VLilKPPwUerhO_9uhgMJG2ioKZSFvc"/>
+</div>
+</div>
+</header>
+<!-- Page Content -->
+<div class="flex-1 overflow-y-auto p-6 lg:p-10 mt-16 lg:mt-0">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-white mb-2">My Bookings</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Manage your upcoming events and past ticket purchases.</p>
+</div>
+<!-- Filter / Actions -->
+<div class="flex gap-3">
+<div class="relative">
+<select class="appearance-none bg-surface-container border border-outline-variant text-on-surface rounded-DEFAULT py-2 pl-4 pr-10 font-label-md text-label-md focus:border-primary focus:ring-1 focus:ring-primary transition-colors cursor-pointer">
+<option>All Statuses</option>
+<option>Pending</option>
+<option>Paid</option>
+<option>Cancelled</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-sm">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Dashboard Grid (Bento Style) -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+<!-- Summary Card 1 -->
+<div class="bg-[#1A1C2E] border border-slate-800 rounded-lg p-6 relative overflow-hidden group">
+<div class="absolute -right-6 -top-6 text-primary/5 group-hover:text-primary/10 transition-colors pointer-events-none">
+<span class="material-symbols-outlined" style="font-size: 120px;">confirmation_number</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase tracking-wider">Total Bookings</p>
+<h3 class="font-headline-lg text-headline-lg text-white">24</h3>
+</div>
+<!-- Summary Card 2 -->
+<div class="bg-[#1A1C2E] border border-slate-800 rounded-lg p-6 relative overflow-hidden group">
+<div class="absolute -right-6 -top-6 text-primary/5 group-hover:text-primary/10 transition-colors pointer-events-none">
+<span class="material-symbols-outlined" style="font-size: 120px;">event</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase tracking-wider">Upcoming Events</p>
+<h3 class="font-headline-lg text-headline-lg text-white">3</h3>
+</div>
+<!-- Summary Card 3 -->
+<div class="bg-[#1A1C2E] border border-slate-800 rounded-lg p-6 relative overflow-hidden group">
+<div class="absolute -right-6 -top-6 text-primary/5 group-hover:text-primary/10 transition-colors pointer-events-none">
+<span class="material-symbols-outlined" style="font-size: 120px;">payments</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase tracking-wider">Pending Payments</p>
+<h3 class="font-headline-lg text-headline-lg text-white">1</h3>
+</div>
+</div>
+<!-- Data Table Section -->
+<div class="bg-[#1A1C2E] border border-slate-800 rounded-lg overflow-hidden shadow-[0_10px_20px_rgba(18,74,240,0.05)]">
+<!-- Table Header (Decorative) -->
+<div class="p-6 border-b border-slate-800 flex justify-between items-center bg-[#151724]">
+<h3 class="font-headline-md text-headline-md text-white">Recent Transactions</h3>
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+<input class="bg-surface border border-outline-variant text-on-surface rounded-DEFAULT py-2 pl-9 pr-4 font-body-sm text-body-sm focus:border-primary focus:ring-1 focus:ring-primary transition-colors w-64 placeholder:text-outline" placeholder="Search bookings..." type="text"/>
+</div>
+</div>
+<!-- Actual Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-slate-800 font-label-md text-label-md text-on-surface-variant bg-[#1A1C2E]">
+<th class="py-4 px-6 font-medium">Event Name</th>
+<th class="py-4 px-6 font-medium">Date</th>
+<th class="py-4 px-6 font-medium">Total Price</th>
+<th class="py-4 px-6 font-medium">Status</th>
+<th class="py-4 px-6 font-medium text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm divide-y divide-slate-800/50">
+<!-- Row 1: PAID -->
+<tr class="group hover:bg-[#151724] transition-colors relative">
+<td class="py-4 px-6 relative">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-hover:scale-y-100 transition-transform origin-center"></div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-DEFAULT overflow-hidden bg-slate-800 shrink-0">
+<img alt="Neon lights at concert" class="w-full h-full object-cover" data-alt="Vibrant neon lights over a massive crowd at an outdoor electronic music festival at night" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrmbY1i5aNiG1ZQ3GEmSnOizfukBE5wZhubb6EncMFpDKLBT5WJiq0YvmyihDR60xlho5pu1KtOmwbVzohq4ftuI6AF-4qI975qHSb7i4wFvDTXTqYfDgnH8i-T7Rhce4nPstbDqAL3mi46--sS8CPA-bRvXI2SfGTyu_r-ossQ4XluXxDzTsFxjpNc_YsdlJRICQTkofZQVcgjFkOBmeUCxABxHSxpcFpUzh0cizoHExKuEZEF3OiEmAkkG_NZ3gMI6JQ42QuIvg"/>
+</div>
+<span class="font-medium text-white">Neon Nights Festival 2024</span>
+</div>
+</td>
+<td class="py-4 px-6 text-on-surface-variant">Oct 24, 2024</td>
+<td class="py-4 px-6 font-medium text-white">$149.00</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                        Paid
+                                    </span>
+</td>
+<td class="py-4 px-6 text-right">
+<button class="text-primary hover:text-white font-label-md text-label-md transition-colors px-3 py-1.5 border border-primary/30 rounded-DEFAULT hover:bg-primary/10">
+                                        View Details
+                                    </button>
+</td>
+</tr>
+<!-- Row 2: PENDING -->
+<tr class="group hover:bg-[#151724] transition-colors relative">
+<td class="py-4 px-6 relative">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-hover:scale-y-100 transition-transform origin-center"></div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-DEFAULT overflow-hidden bg-slate-800 shrink-0">
+<img alt="Comedy show stage" class="w-full h-full object-cover" data-alt="A single vintage microphone on a stand illuminated by a spotlight on a dark stage" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvwjUhnQXNApO_7AyJ_xm-z3LbUGrmZ6lIJu6lCil9FBe6l-r1WSIeXtFRMXH44QENehDPZ2YRpdjyZkSF8wDHUPfBMBFwDUhWRgDgvqJFZtLd8fYp80N5cwf_1jk_VOM48lvG8aj-A_JLgPZoju6O1XeparsgmpsGjoZiChuLvza6TFvcK436NJae3Fu6rvdyYM_AhyV_wINv6AMKFRZxXCJ8fgWFlIKD6iTFTqjzSqKt6t6syyD2qFnIA0dnt7ZeZtEa4F5pZzM"/>
+</div>
+<span class="font-medium text-white">Downtown Comedy Special</span>
+</div>
+</td>
+<td class="py-4 px-6 text-on-surface-variant">Nov 02, 2024</td>
+<td class="py-4 px-6 font-medium text-white">$45.00</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                        Pending
+                                    </span>
+</td>
+<td class="py-4 px-6 text-right">
+<div class="flex justify-end gap-2">
+<button class="bg-primary text-on-primary hover:bg-primary/90 font-label-md text-label-md transition-colors px-3 py-1.5 rounded-DEFAULT shadow-[0_2px_10px_rgba(18,74,240,0.3)]">
+                                            Pay Now
+                                        </button>
+<button class="text-on-surface-variant hover:text-error font-label-md text-label-md transition-colors px-3 py-1.5 rounded-DEFAULT">
+                                            Cancel
+                                        </button>
+</div>
+</td>
+</tr>
+<!-- Row 3: CANCELLED -->
+<tr class="group hover:bg-[#151724] transition-colors relative opacity-60 hover:opacity-100">
+<td class="py-4 px-6 relative">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-hover:scale-y-100 transition-transform origin-center"></div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-DEFAULT overflow-hidden bg-slate-800 shrink-0 grayscale">
+<img alt="Cocktail party" class="w-full h-full object-cover" data-alt="Elegant cocktail glasses filled with colorful drinks on a polished bar top in dim moody lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPFPB-FbYVofcTdTt8JHZBmtOqFSCJTAQ_4DdRvBvYCGJhh-Jkcds1QSbqbNThBB7akmSQ13ZjIzaSNseUTiPBiz-lS1Q-V_RCH5PPy7eApxkTp6Q4SGLJwrVlZ9CqCeeJNEH2QgDFw-2kP-hTGt04tZE6C6T0K-njU8ujphYzE7rqlH7xmrH9hXMSRBddGK0f5wmeOA9u7er0q9b5iXp1L7pMiCJdid559v8Xyw1bk_2hsXtEuIca9mL-gRHhSXs4ZhXWhl8UiB0"/>
+</div>
+<span class="font-medium text-white line-through decoration-slate-600">Tech Mixer 2024</span>
+</div>
+</td>
+<td class="py-4 px-6 text-on-surface-variant">Sep 15, 2024</td>
+<td class="py-4 px-6 font-medium text-on-surface-variant">$0.00</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-500/10 text-slate-400 border border-slate-500/20">
+                                        Cancelled
+                                    </span>
+</td>
+<td class="py-4 px-6 text-right">
+<button class="text-on-surface-variant hover:text-white font-label-md text-label-md transition-colors px-3 py-1.5 rounded-DEFAULT">
+                                        View Details
+                                    </button>
+</td>
+</tr>
+<!-- Row 4: EXPIRED -->
+<tr class="group hover:bg-[#151724] transition-colors relative opacity-70 hover:opacity-100">
+<td class="py-4 px-6 relative">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-hover:scale-y-100 transition-transform origin-center"></div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-DEFAULT overflow-hidden bg-slate-800 shrink-0">
+<img alt="Theatre stage" class="w-full h-full object-cover" data-alt="Empty theatre seating looking towards a warmly lit wooden stage with closed red velvet curtains" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFeZDcubrnTKbetgS-iVs8pIxNuMM4BF5ox82hdyudw6iy8lTi04Uq64c-Yd63X1re1nIKEEI1ZZDpfnixroZmfxVDdB5cgZEBFdC2K7ymrfYctM9nmOv_gLpimXKAMck2sf6-KG2H6cQrZb8C7nESo9himm3Y2BSBsX8L7FxIFXSqGF1NcFT1tGx-4APTar94Fl6uRpYoWVjLcrxH6rDj1GKEgzE0KshqllArXrIV1HxLLKyt0qMTIh4KPg2D580LKy5yucEaXR4"/>
+</div>
+<span class="font-medium text-white">Classic Symphony Night</span>
+</div>
+</td>
+<td class="py-4 px-6 text-on-surface-variant">Aug 05, 2024</td>
+<td class="py-4 px-6 font-medium text-white">$85.00</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-error/10 text-error border border-error/20">
+                                        Expired
+                                    </span>
+</td>
+<td class="py-4 px-6 text-right">
+<button class="text-on-surface-variant hover:text-white font-label-md text-label-md transition-colors px-3 py-1.5 rounded-DEFAULT">
+                                        View Details
+                                    </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="p-4 border-t border-slate-800 bg-[#151724] flex justify-between items-center">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Showing 1 to 4 of 24 entries</span>
+<div class="flex gap-1">
+<button class="p-1 rounded-DEFAULT hover:bg-slate-800 text-slate-400 hover:text-white transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-DEFAULT bg-primary/10 text-primary font-label-sm text-label-sm border border-primary/20">1</button>
+<button class="w-8 h-8 rounded-DEFAULT hover:bg-slate-800 text-slate-400 hover:text-white font-label-sm text-label-sm transition-colors">2</button>
+<button class="w-8 h-8 rounded-DEFAULT hover:bg-slate-800 text-slate-400 hover:text-white font-label-sm text-label-sm transition-colors">3</button>
+<button class="p-1 rounded-DEFAULT hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

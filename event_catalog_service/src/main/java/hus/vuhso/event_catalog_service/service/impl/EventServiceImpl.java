@@ -43,7 +43,7 @@ public class EventServiceImpl implements EventService {
         Pageable pageable = PageRequest.of(
                 request.getPage(),
                 request.getSize(),
-                Sort.by(Sort.Direction.ASC, "enventDate"));
+                Sort.by(Sort.Direction.ASC, "eventDate"));
 
         Page<Event> page = eventRepository.findAll(spec, pageable);
 
@@ -82,8 +82,8 @@ public class EventServiceImpl implements EventService {
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .location(request.getLocation())
-                .enventDate(request.getEnventDate())
-                .enventStatus(request.getEnventStatus())
+                .eventDate(request.getEventDate())
+                .eventStatus(request.getEventStatus())
                 .build();
 
         Event saved = eventRepository.save(event);
@@ -113,5 +113,36 @@ public class EventServiceImpl implements EventService {
 
         List<TicketTiers> saved = ticketTiersRepository.saveAll(entities);
         return saved.stream().map(EventMapper::mapToTierResponse).toList();
+    }
+
+    // ─── PUT /api/events/{id} ────────────────────────────────────────────────
+
+    @Override
+    @Transactional
+    public EventResponse updateEvent(Long id, CreateEventRequest request) {
+        Event event = eventRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Event not found with id: " + id));
+
+        event.setTitle(request.getTitle());
+        event.setDescription(request.getDescription());
+        event.setLocation(request.getLocation());
+        event.setEventDate(request.getEventDate());
+        event.setEventStatus(request.getEventStatus());
+
+        Event saved = eventRepository.save(event);
+        return EventMapper.mapToResponse(saved);
+    }
+
+    // ─── DELETE /api/events/{id} ────────────────────────────────────────────────
+
+    @Override
+    @Transactional
+    public void deleteEvent(Long id) {
+        if (!eventRepository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Event not found with id: " + id);
+        }
+        eventRepository.deleteById(id);
     }
 }

@@ -7,17 +7,16 @@ import lombok.Data;
 
 @Data
 public class RegisterRequest {
-    @NotBlank
+    @NotBlank(message = "Username is required")
     private String username;
 
-    @NotBlank
+    @NotBlank(message = "Password is required")
     private String password;
 
-    @Email
-    @NotBlank
+    @Email(message = "Invalid email format")
+    @NotBlank(message = "Email is required")
     private String email;
 
-    @NotBlank
-    @Pattern(regexp = "^(USER|ADMIN)$", message = "Role must be either USER or ADMIN")
+    @Pattern(regexp = "^(USER|ADMIN|ORGANIZER)$", message = "Role must be USER, ADMIN, or ORGANIZER")
     private String role;
 }

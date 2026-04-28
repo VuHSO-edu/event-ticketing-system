@@ -12,11 +12,11 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "users")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "users")
 public class User {
 
     @Id
@@ -48,10 +48,16 @@ public class User {
     @Column(name = "isDeleted", nullable = false)
     private String isDeleted;
 
-    @Column(name = "access_token", length = 150, nullable = true)
+    @Column(name = "access_token", length = 5000, nullable = true)
     private String accessToken;
 
-    @Column(name = "refresh_token", length = 150, nullable = true)
+    @Column(name = "refresh_token", length = 5000, nullable = true)
     private String refreshToken;
 
+    @Column(name = "file_id")
+    private Long fileId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "file_id", insertable = false, updatable = false)
+    private ResFile file;
 }
