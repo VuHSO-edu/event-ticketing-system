@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { bookingService } from '../services/api';
@@ -10,24 +10,33 @@ export default function BookingDetailPage() {
   const [booking, setBooking] = useState<BookingResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const isLoaded = useRef(false);
 
-  const loadBooking = async (bookingId: number) => {
+  const loadBooking = useCallback(async (bookingId: number) => {
+    console.log('[BookingDetailPage] Calling getBookingById API for booking:', bookingId);
     setLoading(true);
     try {
       const response = await bookingService.getBookingById(bookingId);
+      console.log('[BookingDetailPage] getBookingById response:', response);
       if (response.data.success) {
         setBooking(response.data.data);
       }
     } catch (err) {
+      console.error('[BookingDetailPage] Load booking error:', err);
       setError(t('messages.loadBookingsFailed'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
-    if (id) loadBooking(Number(id));
-  }, [id]);
+    if (isLoaded.current) return;
+    isLoaded.current = true;
+    if (id) {
+      console.log('[BookingDetailPage] Mounting, loading booking:', id);
+      loadBooking(Number(id));
+    }
+  }, [id, loadBooking]);
 
   const handlePayment = async () => {
     if (!booking) return;

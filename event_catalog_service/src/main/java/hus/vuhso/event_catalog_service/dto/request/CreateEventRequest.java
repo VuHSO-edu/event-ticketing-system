@@ -24,4 +24,6 @@ public class CreateEventRequest {
 
     @NotNull(message = "Event status is required")
     private EventStatus eventStatus;
+
+    private Long fileId;
 }

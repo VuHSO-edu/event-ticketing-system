@@ -22,6 +22,24 @@ public class EventMapper {
                 .build();
     }
 
+    public static EventResponse mapToResponse(Event event, List<TicketTiers> tiers) {
+        Double minPrice = tiers.stream()
+                .map(TicketTiers::getPrice)
+                .min(Double::compareTo)
+                .orElse(null);
+
+        return EventResponse.builder()
+                .id(event.getId())
+                .title(event.getTitle())
+                .description(event.getDescription())
+                .location(event.getLocation())
+                .eventDate(event.getEventDate())
+                .eventStatus(event.getEventStatus())
+                .fileId(event.getFileId())
+                .minPrice(minPrice)
+                .build();
+    }
+
     public static EventDetailResponse mapToDetailResponse(Event event, List<TicketTiers> tiers) {
         return EventDetailResponse.builder()
                 .id(event.getId())

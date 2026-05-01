@@ -47,9 +47,52 @@ public class EventServiceImpl implements EventService {
 
         Page<Event> page = eventRepository.findAll(spec, pageable);
 
+        List<Long> eventIds = page.getContent().stream().map(Event::getId).toList();
+        List<TicketTiers> allTiers = ticketTiersRepository.findByEventIdIn(eventIds);
+
         List<EventResponse> content = page.getContent()
                 .stream()
-                .map(EventMapper::mapToResponse)
+                .map(event -> {
+                    List<TicketTiers> eventTiers = allTiers.stream()
+                            .filter(t -> t.getEventId().equals(event.getId()))
+                            .toList();
+                    return EventMapper.mapToResponse(event, eventTiers);
+                })
+                .toList();
+
+        return PagedResponse.<EventResponse>builder()
+                .content(content)
+                .page(page.getNumber())
+                .size(page.getSize())
+                .totalElements(page.getTotalElements())
+                .totalPages(page.getTotalPages())
+                .build();
+    }
+
+    // ─── GET /api/events/search ─────────────────────────────────────────────
+
+    @Override
+    public PagedResponse<EventResponse> searchEvents(EventFilterRequest request) {
+        Specification<Event> spec = EventSpecification.buildSearchSpecification(request);
+
+        Pageable pageable = PageRequest.of(
+                request.getPage(),
+                request.getSize(),
+                Sort.by(Sort.Direction.DESC, "eventDate"));
+
+        Page<Event> page = eventRepository.findAll(spec, pageable);
+
+        List<Long> eventIds = page.getContent().stream().map(Event::getId).toList();
+        List<TicketTiers> allTiers = ticketTiersRepository.findByEventIdIn(eventIds);
+
+        List<EventResponse> content = page.getContent()
+                .stream()
+                .map(event -> {
+                    List<TicketTiers> eventTiers = allTiers.stream()
+                            .filter(t -> t.getEventId().equals(event.getId()))
+                            .toList();
+                    return EventMapper.mapToResponse(event, eventTiers);
+                })
                 .toList();
 
         return PagedResponse.<EventResponse>builder()
@@ -84,6 +127,7 @@ public class EventServiceImpl implements EventService {
                 .location(request.getLocation())
                 .eventDate(request.getEventDate())
                 .eventStatus(request.getEventStatus())
+                .fileId(request.getFileId())
                 .build();
 
         Event saved = eventRepository.save(event);
@@ -115,6 +159,43 @@ public class EventServiceImpl implements EventService {
         return saved.stream().map(EventMapper::mapToTierResponse).toList();
     }
 
+    @Override
+    @Transactional
+    public TicketTierResponse updateTicketTier(Long eventId, Long tierId, CreateTicketTierRequest request) {
+        TicketTiers tier = ticketTiersRepository.findById(tierId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Ticket tier not found with id: " + tierId));
+
+        if (!tier.getEventId().equals(eventId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Ticket tier does not belong to event: " + eventId);
+        }
+
+        tier.setTierName(request.getTierName());
+        tier.setPrice(request.getPrice());
+        int diff = request.getTotalQuantity() - tier.getTotalQuantity();
+        tier.setTotalQuantity(request.getTotalQuantity());
+        tier.setAvailableQuantity(tier.getAvailableQuantity() + diff);
+
+        TicketTiers saved = ticketTiersRepository.save(tier);
+        return EventMapper.mapToTierResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public void deleteTicketTier(Long eventId, Long tierId) {
+        TicketTiers tier = ticketTiersRepository.findById(tierId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Ticket tier not found with id: " + tierId));
+
+        if (!tier.getEventId().equals(eventId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Ticket tier does not belong to event: " + eventId);
+        }
+
+        ticketTiersRepository.delete(tier);
+    }
+
     // ─── PUT /api/events/{id} ────────────────────────────────────────────────
 
     @Override
@@ -129,6 +210,7 @@ public class EventServiceImpl implements EventService {
         event.setLocation(request.getLocation());
         event.setEventDate(request.getEventDate());
         event.setEventStatus(request.getEventStatus());
+        event.setFileId(request.getFileId());
 
         Event saved = eventRepository.save(event);
         return EventMapper.mapToResponse(saved);

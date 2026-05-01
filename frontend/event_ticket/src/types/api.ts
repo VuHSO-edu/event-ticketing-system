@@ -44,7 +44,7 @@ export interface EventResponse {
   eventDate: string;
   eventStatus: EventStatus;
   fileId?: number;
-  price?: number;
+  minPrice?: number;
 }
 
 export interface EventDetailResponse extends EventResponse {

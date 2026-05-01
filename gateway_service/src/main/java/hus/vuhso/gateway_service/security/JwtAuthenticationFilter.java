@@ -23,9 +23,11 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     private final JwtService jwtService;
 
     private static final List<String> PUBLIC_PATHS = List.of(
-            "/api/v1/auth/register",
-            "/api/v1/auth/login",
-            "/api/v1/auth/login/",
+            "/user/v1/auth/register",
+            "/user/v1/auth/login",
+            "/user/v1/auth/refresh",
+            "/user/v1/files",
+            "/event/v1/files",
             "/api-docs",
             "/swagger-ui",
             "/actuator"
@@ -81,7 +83,8 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     }
 
     private boolean isPublicPath(String path) {
-        boolean isPublic = PUBLIC_PATHS.stream().anyMatch(pattern -> path.equals(pattern) || path.startsWith(pattern + "/"));
+        boolean isPublic = PUBLIC_PATHS.stream().anyMatch(pattern ->
+            path.equals(pattern) || path.startsWith(pattern + "/"));
         log.info("isPublicPath({}) = {}", path, isPublic);
         return isPublic;
     }

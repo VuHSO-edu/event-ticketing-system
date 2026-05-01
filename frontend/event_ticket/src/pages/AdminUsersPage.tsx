@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { userService } from '../services/api';
 import type { UserProfileResponse } from '../types/api';
@@ -10,19 +10,24 @@ export default function AdminUsersPage() {
   const [error, setError] = useState('');
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  const loadUsers = async () => {
+  const isLoaded = useRef(false);
+
+  const loadUsers = useCallback(async () => {
+    console.log('[AdminUsersPage] Calling getAllUsers API...');
     setLoading(true);
     try {
       const response = await userService.getAllUsers();
+      console.log('[AdminUsersPage] getAllUsers response:', response);
       if (response.data.success) {
         setUsers(response.data.data);
       }
     } catch (err) {
+      console.error('[AdminUsersPage] Load users error:', err);
       setError(t('messages.loadUsersFailed'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   const handleDelete = async (id: number) => {
     if (!confirm(t('messages.confirmDelete'))) return;
@@ -38,8 +43,11 @@ export default function AdminUsersPage() {
   };
 
   useEffect(() => {
+    if (isLoaded.current) return;
+    isLoaded.current = true;
+    console.log('[AdminUsersPage] Mounting, loading users...');
     loadUsers();
-  }, []);
+  }, [loadUsers]);
 
   if (loading) return <div className="loading">{t('common.loading')}</div>;
 

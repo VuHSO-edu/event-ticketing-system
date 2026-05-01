@@ -5,7 +5,7 @@ public final class ApiPaths {
     private ApiPaths() {
     }
 
-    public static final String API = "/api";
+    public static final String API = "/booking/v1";
     public static final String BOOKINGS = API + "/bookings";
     public static final String PAYMENTS = API + "/payments";
 }

@@ -37,11 +37,10 @@ public class SecurityConfig {
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/v1/auth/**").permitAll()
-                .requestMatchers("/actuator/**").permitAll()
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                .requestMatchers("/api/v1/users/**").hasAnyRole("USER", "ADMIN", "ORGANIZER")
+                .requestMatchers("/user/v1/auth/**").permitAll()
+                .requestMatchers("/user/v1/files/**").permitAll()
+                .requestMatchers("/user/v1/admin/**").hasRole("ADMIN")
+                .requestMatchers("/user/v1/users/**").hasAnyRole("USER", "ADMIN", "ORGANIZER")
                 .anyRequest().authenticated()
             );
 

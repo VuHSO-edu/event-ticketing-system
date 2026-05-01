@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { bookingService } from '../services/api';
@@ -11,26 +11,34 @@ export default function MyBookingsPage() {
   const [error, setError] = useState('');
   const [cancellingId, setCancellingId] = useState<number | null>(null);
 
-  const loadBookings = async () => {
+  const isLoaded = useRef(false);
+
+  const loadBookings = useCallback(async () => {
+    console.log('[MyBookingsPage] Calling getMyBookings API...');
     setLoading(true);
     try {
       const response = await bookingService.getMyBookings();
+      console.log('[MyBookingsPage] getMyBookings response:', response);
       if (response.data.success) {
         setBookings(response.data.data);
       }
     } catch (err) {
+      console.error('[MyBookingsPage] Load bookings error:', err);
       setError(t('messages.loadBookingsFailed'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   const handleCancel = async (id: number) => {
     if (!confirm(t('messages.confirmDelete'))) return;
     setCancellingId(id);
     try {
       await bookingService.cancelBooking(id);
-      loadBookings();
+      const response = await bookingService.getMyBookings();
+      if (response.data.success) {
+        setBookings(response.data.data);
+      }
     } catch (err) {
       setError(t('messages.cancelBookingFailed'));
     } finally {
@@ -39,8 +47,11 @@ export default function MyBookingsPage() {
   };
 
   useEffect(() => {
+    if (isLoaded.current) return;
+    isLoaded.current = true;
+    console.log('[MyBookingsPage] Mounting, loading bookings...');
     loadBookings();
-  }, []);
+  }, [loadBookings]);
 
   if (loading) return <div className="loading">{t('common.loading')}</div>;
 

@@ -17,4 +17,5 @@ public class EventResponse {
     private LocalDateTime eventDate;
     private EventStatus eventStatus;
     private Long fileId;
+    private Double minPrice;
 }

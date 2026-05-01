@@ -15,19 +15,9 @@ import org.springframework.core.Ordered;
 import org.springframework.stereotype.Component;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.List;
-
 @Slf4j
 @Component
 public class RequestLoggingFilter implements GlobalFilter, Ordered {
-
-    private static final List<String> PUBLIC_PATHS = List.of(
-            "/api/auth/register",
-            "/api/auth/login",
-            "/api-docs",
-            "/swagger-ui",
-            "/actuator"
-    );
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {

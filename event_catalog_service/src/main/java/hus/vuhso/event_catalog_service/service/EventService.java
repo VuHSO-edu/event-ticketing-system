@@ -15,6 +15,9 @@ public interface EventService {
     /** GET /api/events — paginated list with optional filters */
     PagedResponse<EventResponse> getEvents(EventFilterRequest request);
 
+    /** GET /api/events/search — search events by keyword */
+    PagedResponse<EventResponse> searchEvents(EventFilterRequest request);
+
     /** GET /api/events/{id} — event detail with ticket tiers */
     EventDetailResponse getEventById(Long id);
 
@@ -23,6 +26,12 @@ public interface EventService {
 
     /** POST /api/events/{id}/tiers — add ticket tiers to an event */
     List<TicketTierResponse> addTicketTiers(Long eventId, List<CreateTicketTierRequest> tiers);
+
+    /** PUT /api/events/{eventId}/tiers/{tierId} — update a ticket tier */
+    TicketTierResponse updateTicketTier(Long eventId, Long tierId, CreateTicketTierRequest request);
+
+    /** DELETE /api/events/{eventId}/tiers/{tierId} — delete a ticket tier */
+    void deleteTicketTier(Long eventId, Long tierId);
 
     /** PUT /api/events/{id} — update an existing event */
     EventResponse updateEvent(Long id, CreateEventRequest request);

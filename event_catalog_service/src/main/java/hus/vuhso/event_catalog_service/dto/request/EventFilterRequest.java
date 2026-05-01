@@ -17,6 +17,10 @@ public class EventFilterRequest {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime dateTo;
 
+    private String search;
+
+    private String status;
+
     @Min(value = 0, message = "Page must be >= 0")
     private int page = 0;
 

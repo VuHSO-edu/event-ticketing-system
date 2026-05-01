@@ -1,6 +1,9 @@
 spring:
   application:
     name: user_service
+  devtools:
+    restart:
+      enabled: false
   datasource:
     url: jdbc:postgresql://localhost:5432/ets
     username: admin
@@ -31,6 +34,10 @@ spring:
 
 server:
   port: 8081
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
   error:
     include-message: always
     include-binding-errors: always

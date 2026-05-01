@@ -1,8 +1,10 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eventService, fileService } from '../services/api';
 import { EventStatus } from '../types/api';
 import type { EventResponse } from '../types/api';
+import AddressInput from '../components/AddressInput';
+import { showToast } from '../contexts/ToastContext';
 
 interface CreateEventForm {
   title: string;
@@ -11,6 +13,18 @@ interface CreateEventForm {
   eventDate: string;
   eventStatus: EventStatus;
   fileId: number | null;
+}
+
+interface TierForm {
+  id?: number;
+  tierName: string;
+  price: number;
+  totalQuantity: number;
+}
+
+interface ImagePreviewState {
+  localUrl: string | null;
+  file: File | null;
 }
 
 export default function AdminEventsPage() {
@@ -30,41 +44,52 @@ export default function AdminEventsPage() {
   });
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState<ImagePreviewState>({ localUrl: null, file: null });
+  const [tiers, setTiers] = useState<TierForm[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const loadEvents = async () => {
+  const isLoaded = useRef(false);
+
+  const loadEvents = useCallback(async () => {
+    console.log('[AdminEventsPage] Calling getEvents API...');
     setLoading(true);
     try {
       const response = await eventService.getEvents({ size: 100 });
+      console.log('[AdminEventsPage] getEvents response:', response);
       if (response.data.success) {
         setEvents(response.data.data.content);
       }
     } catch (err) {
+      console.error('[AdminEventsPage] Load events error:', err);
       setError(t('messages.loadEventsFailed'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
+    if (isLoaded.current) return;
+    isLoaded.current = true;
+    console.log('[AdminEventsPage] Mounting, loading events...');
     loadEvents();
-  }, []);
+  }, [loadEvents]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setUploadingImage(true);
-    setError('');
-    try {
-      const response = await fileService.upload(file);
-      if (response.data.success) {
-        setForm(prev => ({ ...prev, fileId: response.data.data.id }));
-      }
-    } catch (err) {
-      setError(t('messages.updateEventFailed'));
-    } finally {
-      setUploadingImage(false);
+    const localUrl = URL.createObjectURL(file);
+    setImagePreview({ localUrl, file });
+    setForm(prev => ({ ...prev, fileId: null }));
+  };
+
+  const handleRemoveImage = () => {
+    if (imagePreview.localUrl) {
+      URL.revokeObjectURL(imagePreview.localUrl);
+    }
+    setImagePreview({ localUrl: null, file: null });
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
@@ -72,24 +97,101 @@ export default function AdminEventsPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      const eventDateISO = new Date(form.eventDate).toISOString();
-      if (editingEvent) {
-        await eventService.updateEvent(editingEvent.id, { ...form, eventDate: eventDateISO, fileId: form.fileId || undefined });
-      } else {
-        await eventService.createEvent({ ...form, eventDate: eventDateISO, fileId: form.fileId || undefined });
+      let finalFileId: number | undefined = form.fileId || undefined;
+
+      if (imagePreview.file) {
+        setUploadingImage(true);
+        const uploadRes = await fileService.upload(imagePreview.file);
+        if (uploadRes.data.id) {
+          finalFileId = uploadRes.data.id;
+        }
+        setUploadingImage(false);
       }
+
+      const payload = {
+        title: form.title,
+        description: form.description,
+        location: form.location,
+        eventDate: new Date(form.eventDate).toISOString(),
+        eventStatus: form.eventStatus,
+        fileId: finalFileId,
+      };
+
+      let eventId = editingEvent?.id;
+      if (editingEvent) {
+        await eventService.updateEvent(editingEvent.id, payload);
+        showToast('Event updated successfully', 'success');
+      } else {
+        const createRes = await eventService.createEvent(payload);
+        if (createRes.data.success) {
+          eventId = createRes.data.data.id;
+        }
+        showToast('Event created successfully', 'success');
+      }
+
+      if (eventId && tiers.length > 0) {
+        const tierPayload = tiers.map(t => ({
+          tierName: t.tierName,
+          price: Number(t.price),
+          totalQuantity: Number(t.totalQuantity),
+        }));
+        await eventService.addTicketTiers(eventId, tierPayload);
+      }
+
+      handleRemoveImage();
+      setTiers([]);
       setShowModal(false);
       setEditingEvent(null);
       setForm({ title: '', description: '', location: '', eventDate: '', eventStatus: EventStatus.DRAFT, fileId: null });
       loadEvents();
     } catch (err) {
+      console.error('[AdminEventsPage] Error:', err);
       setError(editingEvent ? t('messages.updateEventFailed') : t('messages.createEventFailed'));
     } finally {
       setSaving(false);
+      setUploadingImage(false);
     }
   };
 
+  const handleDelete = async (id: number) => {
+    if (!confirm(t('messages.confirmDelete'))) return;
+    try {
+      await eventService.deleteEvent(id);
+      showToast('Event deleted successfully', 'success');
+      loadEvents();
+    } catch (err) {
+      setError(t('messages.deleteEventFailed'));
+    }
+  };
+
+  const addTier = () => {
+    setTiers([...tiers, { tierName: '', price: 0, totalQuantity: 0 }]);
+  };
+
+  const updateTier = (index: number, field: keyof TierForm, value: string | number) => {
+    setTiers(tiers.map((t, i) => i === index ? { ...t, [field]: value } : t));
+  };
+
+  const removeTier = (index: number) => {
+    setTiers(tiers.filter((_, i) => i !== index));
+  };
+
+const openCreateModal = () => {
+    setEditingEvent(null);
+    if (imagePreview.localUrl) {
+      URL.revokeObjectURL(imagePreview.localUrl);
+    }
+    setImagePreview({ localUrl: null, file: null });
+    setForm({ title: '', description: '', location: '', eventDate: '', eventStatus: EventStatus.DRAFT, fileId: null });
+    setTiers([]);
+    setShowModal(true);
+  };
+
   const handleEdit = (event: EventResponse) => {
+    if (imagePreview.localUrl) {
+      URL.revokeObjectURL(imagePreview.localUrl);
+    }
+    setImagePreview({ localUrl: null, file: null });
     setEditingEvent(event);
     setForm({
       title: event.title,
@@ -99,22 +201,7 @@ export default function AdminEventsPage() {
       eventStatus: event.eventStatus,
       fileId: event.fileId || null,
     });
-    setShowModal(true);
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!confirm(t('messages.confirmDelete'))) return;
-    try {
-      await eventService.deleteEvent(id);
-      loadEvents();
-    } catch (err) {
-      setError(t('messages.deleteEventFailed'));
-    }
-  };
-
-  const openCreateModal = () => {
-    setEditingEvent(null);
-    setForm({ title: '', description: '', location: '', eventDate: '', eventStatus: EventStatus.DRAFT, fileId: null });
+    setTiers([]);
     setShowModal(true);
   };
 
@@ -268,12 +355,10 @@ export default function AdminEventsPage() {
 
               <div className="space-y-xs">
                 <label className="block font-label-sm text-on-surface">{t('events.location')}</label>
-                <input
-                  type="text"
+                <AddressInput
                   value={form.location}
-                  onChange={(e) => setForm({ ...form, location: e.target.value })}
+                  onChange={(address) => setForm({ ...form, location: address })}
                   required
-                  className="w-full bg-surface border border-surface-variant rounded-lg px-sm py-sm font-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors"
                 />
               </div>
 
@@ -302,6 +387,64 @@ export default function AdminEventsPage() {
                 </select>
               </div>
 
+              <div className="space-y-sm">
+                <div className="flex items-center justify-between">
+                  <label className="block font-label-sm text-on-surface">{t('events.ticketTiers')}</label>
+                  <button
+                    type="button"
+                    onClick={addTier}
+                    className="text-primary hover:text-primary-fixed font-label-sm text-label-sm flex items-center gap-xs"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">add</span>
+                    {t('events.addTier')}
+                  </button>
+                </div>
+                {tiers.map((tier, index) => (
+                  <div key={index} className="bg-surface rounded-lg border border-surface-variant p-sm space-y-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-label-sm text-on-surface-variant">{t('events.tierIndex', { index: index + 1 })}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeTier(index)}
+                        className="text-error hover:text-error/80"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">close</span>
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={tier.tierName}
+                      onChange={(e) => updateTier(index, 'tierName', e.target.value)}
+                      placeholder={t('events.tierName')}
+                      className="w-full bg-surface-container border border-surface-variant rounded px-sm py-xs font-body-sm text-on-surface focus:border-primary focus:outline-none"
+                    />
+                    <div className="flex gap-xs">
+                      <div className="flex-1">
+                        <input
+                          type="number"
+                          value={tier.price || ''}
+                          onChange={(e) => updateTier(index, 'price', e.target.value)}
+                          placeholder={t('events.price')}
+                          min="0"
+                          step="0.01"
+                          className="w-full bg-surface-container border border-surface-variant rounded px-sm py-xs font-body-sm text-on-surface focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <input
+                          type="number"
+                          value={tier.totalQuantity || ''}
+                          onChange={(e) => updateTier(index, 'totalQuantity', e.target.value)}
+                          placeholder={t('events.quantity')}
+                          min="1"
+                          className="w-full bg-surface-container border border-surface-variant rounded px-sm py-xs font-body-sm text-on-surface focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               <div className="space-y-xs">
                 <label className="block font-label-sm text-on-surface">Event Image</label>
                 <input
@@ -312,7 +455,22 @@ export default function AdminEventsPage() {
                   className="hidden"
                 />
                 <div className="flex items-center gap-md">
-                  {form.fileId ? (
+                  {imagePreview.localUrl ? (
+                    <div className="relative">
+                      <img
+                        src={imagePreview.localUrl}
+                        alt="Preview"
+                        className="w-20 h-20 rounded-lg object-cover border border-surface-variant"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleRemoveImage}
+                        className="absolute -top-2 -right-2 w-6 h-6 bg-error text-on-error rounded-full flex items-center justify-center"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">close</span>
+                      </button>
+                    </div>
+                  ) : form.fileId ? (
                     <div className="relative">
                       <img
                         src={fileService.getFileUrl(form.fileId)}
@@ -341,7 +499,9 @@ export default function AdminEventsPage() {
                       )}
                     </button>
                   )}
-                  <span className="font-body-sm text-on-surface-variant">{form.fileId ? 'Image uploaded' : 'Click to upload image'}</span>
+                  <span className="font-body-sm text-on-surface-variant">
+                    {imagePreview.localUrl ? 'Image selected' : form.fileId ? 'Image uploaded' : 'Click to upload image'}
+                  </span>
                 </div>
               </div>
 

@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/files")
+@RequestMapping("/event/v1/files")
 @RequiredArgsConstructor
 public class FileController {
 

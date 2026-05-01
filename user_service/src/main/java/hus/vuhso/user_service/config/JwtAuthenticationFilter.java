@@ -28,9 +28,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final CustomUserDetailsService userDetailsService;
 
     private static final List<String> PUBLIC_PATHS = List.of(
-            "/api/v1/auth/register",
-            "/api/v1/auth/login",
-            "/api/v1/auth/refresh",
+            "/user/v1/auth/register",
+            "/user/v1/auth/login",
+            "/user/v1/auth/refresh",
+            "/user/v1/files",
+            "/event/v1/files",
             "/api-docs",
             "/swagger-ui",
             "/actuator"

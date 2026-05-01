@@ -11,6 +11,7 @@ import AdminEventsPage from './pages/AdminEventsPage';
 import AdminUsersPage from './pages/AdminUsersPage';
 import ProfilePage from './pages/ProfilePage';
 import LanguageSwitcher from './components/LanguageSwitcher';
+import { ToastProvider } from './contexts/ToastContext';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -23,6 +24,21 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (user?.role !== 'ADMIN') {
+    return <Navigate to="/events" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function EventManagerRoute({ children }: { children: React.ReactNode }) {
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
@@ -61,13 +77,12 @@ function AppShell() {
               {user?.role === 'ADMIN' && (
                 <Link to="/admin/users" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.manageUsers')}</Link>
               )}
-              <Link to="/profile" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">
-                <span className="material-symbols-outlined text-[20px]">account_circle</span>
-              </Link>
             </div>
             <div className="flex items-center gap-md">
-              <LanguageSwitcher />
-              <span className="text-on-surface-variant font-body-sm text-body-sm hidden sm:inline">{user?.username}</span>
+              <Link to="/profile" className="flex items-center gap-sm text-on-surface-variant hover:text-primary transition-colors">
+                <span className="material-symbols-outlined text-[24px]">account_circle</span>
+                <span className="font-body-sm text-body-sm hidden sm:inline">{user?.username}</span>
+              </Link>
               <button
                 onClick={logout}
                 className="text-primary hover:text-primary-fixed transition-colors font-label-md text-label-md px-md py-xs hover:bg-primary/10 rounded-DEFAULT"
@@ -118,9 +133,9 @@ function AppShell() {
           <Route
             path="/admin/events"
             element={
-              <AdminRoute>
+              <EventManagerRoute>
                 <AdminEventsPage />
-              </AdminRoute>
+              </EventManagerRoute>
             }
           />
           <Route
@@ -142,15 +157,23 @@ function AppShell() {
           <Route path="/" element={<Navigate to="/events" replace />} />
         </Routes>
       </main>
+
+      {!isAuthPage && (
+        <div className="fixed bottom-4 left-4 z-50">
+          <LanguageSwitcher />
+        </div>
+      )}
     </div>
   );
 }
 
 function App() {
   return (
-    <BrowserRouter>
-      <AppShell />
-    </BrowserRouter>
+    <ToastProvider>
+      <BrowserRouter>
+        <AppShell />
+      </BrowserRouter>
+    </ToastProvider>
   );
 }
 

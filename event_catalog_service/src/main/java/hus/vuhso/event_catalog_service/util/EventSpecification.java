@@ -13,33 +13,73 @@ public final class EventSpecification {
     private EventSpecification() {
     }
 
-    /**
-     * Build a JPA Specification dynamically based on the provided filter fields.
-     * Only non-null fields will be included in the WHERE clause.
-     */
     public static Specification<Event> buildSpecification(EventFilterRequest request) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            // Filter by location (case-insensitive LIKE)
+            if (request.getSearch() != null && !request.getSearch().isBlank()) {
+                String searchPattern = "%" + request.getSearch().toLowerCase() + "%";
+                Predicate titleMatch = cb.like(cb.lower(root.get("title")), searchPattern);
+                Predicate descMatch = cb.like(cb.lower(root.get("description")), searchPattern);
+                predicates.add(cb.or(titleMatch, descMatch));
+            }
+
             if (request.getLocation() != null && !request.getLocation().isBlank()) {
                 predicates.add(cb.like(
                         cb.lower(root.get("location")),
                         "%" + request.getLocation().toLowerCase() + "%"));
             }
 
-            // Filter by date range — from
+            if (request.getStatus() != null && !request.getStatus().isBlank()) {
+                predicates.add(cb.equal(root.get("eventStatus"), request.getStatus()));
+            }
+
             if (request.getDateFrom() != null) {
                 predicates.add(cb.greaterThanOrEqualTo(
                         root.get("eventDate"), request.getDateFrom()));
             }
 
-            // Filter by date range — to
             if (request.getDateTo() != null) {
                 predicates.add(cb.lessThanOrEqualTo(
                         root.get("eventDate"), request.getDateTo()));
             }
 
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
+
+    public static Specification<Event> buildSearchSpecification(EventFilterRequest request) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            if (request.getSearch() != null && !request.getSearch().isBlank()) {
+                String searchPattern = "%" + request.getSearch().toLowerCase() + "%";
+                Predicate titleMatch = cb.like(cb.lower(root.get("title")), searchPattern);
+                Predicate descMatch = cb.like(cb.lower(root.get("description")), searchPattern);
+                predicates.add(cb.or(titleMatch, descMatch));
+            }
+
+            if (request.getLocation() != null && !request.getLocation().isBlank()) {
+                predicates.add(cb.like(
+                        cb.lower(root.get("location")),
+                        "%" + request.getLocation().toLowerCase() + "%"));
+            }
+
+            if (request.getStatus() != null && !request.getStatus().isBlank()) {
+                predicates.add(cb.equal(root.get("eventStatus"), request.getStatus()));
+            }
+
+            if (request.getDateFrom() != null) {
+                predicates.add(cb.greaterThanOrEqualTo(
+                        root.get("eventDate"), request.getDateFrom()));
+            }
+
+            if (request.getDateTo() != null) {
+                predicates.add(cb.lessThanOrEqualTo(
+                        root.get("eventDate"), request.getDateTo()));
+            }
+
+            query.distinct(true);
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

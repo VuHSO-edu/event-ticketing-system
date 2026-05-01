@@ -5,8 +5,7 @@ spring:
     gateway:
       discovery:
         locator:
-          enabled: true
-          lower-case-service-id: true
+          enabled: false
       globalcors:
         cors-configurations:
           '[/**]':
@@ -26,11 +25,15 @@ spring:
               - "*/*"
             allowCredentials: true
             maxAge: 3600
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
   devtools:
     restart:
-      enabled: true
+      enabled: false
     livereload:
-      enabled: true
+      enabled: false
 
 server:
   port: 8888

@@ -1,6 +1,6 @@
 # 🎟️ Event Ticketing System
 
-> **Hệ thống đặt vé sự kiện trực tuyến** xây dựng theo kiến trúc **Microservices** với Spring Boot & Spring Cloud.  
+> **Hệ thống đặt vé sự kiện trực tuyến** xây dựng theo kiến trúc **Microservices** với Spring Boot & Spring Cloud.
 > Hỗ trợ xác thực JWT, phân quyền theo vai trò, đặt vé theo thời gian thực với cơ chế chống bán vượt quá số lượng.
 
 ---
@@ -23,7 +23,7 @@
 
 ## 🏗️ Tổng quan kiến trúc
 
-Hệ thống gồm **4 microservices** độc lập, giao tiếp nội bộ qua **Eureka Service Discovery**:
+Hệ thống gồm **5 microservices** độc lập, giao tiếp nội bộ qua **Eureka Service Discovery**:
 
 ```
                          ┌─────────────────────┐
@@ -31,44 +31,49 @@ Hệ thống gồm **4 microservices** độc lập, giao tiếp nội bộ qua 
                          │   (Port: 8761)       │
                          └──────────┬──────────┘
                                     │  Service Registry
-              ┌─────────────────────┼──────────────────────┐
-              │                     │                      │
-   ┌──────────▼──────────┐  ┌──────▼───────────┐  ┌──────▼───────────┐
-   │   User Service      │  │ Event Catalog    │  │ Booking Service  │
-   │   (Port: 8080)      │  │ Service          │  │   (Port: 8082)   │
-   │                     │  │ (Port: 8081)     │  │                  │
-   │ • Auth (JWT)        │  │ • Quản lý sự     │  │ • Đặt vé         │
-   │ • User Profile      │  │   kiện & tiers   │  │ • Lịch sử đặt vé │
-   │ • Admin Management  │  │                  │  │ • Pessimistic    │
-   └──────────┬──────────┘  └──────┬───────────┘  │   Locking        │
-              │                    │               └──────┬───────────┘
-              └────────────────────┴──────────────────────┘
-                                        │
-                              ┌─────────▼──────────┐
-                              │   PostgreSQL DB     │
-                              │   (Port: 5432)      │
-                              │   Database: ets     │
-                              └────────────────────┘
+          ┌─────────────────────────┼─────────────────────────┐
+          │                         │                         │
+┌─────────▼─────────┐  ┌────────────▼───────────┐  ┌─────────▼─────────┐
+│   User Service    │  │  Event Catalog Service  │  │  Booking Service   │
+│   (Port: 8080)    │  │      (Port: 8081)       │  │    (Port: 8082)    │
+│                  │  │                        │  │                    │
+│ • Auth (JWT)     │  │ • Quản lý sự kiện       │  │ • Đặt vé           │
+│ • User Profile   │  │ • Ticket Tiers          │  │ • Lịch sử đặt vé   │
+│ • Admin Mgmt     │  │                        │  │ • Pessimistic Lock  │
+└─────────┬─────────┘  └────────────┬───────────┘  └─────────┬─────────┘
+          │                        │                         │
+          └────────────────────────┼─────────────────────────┘
+                                   │
+              ┌────────────────────┼────────────────────┐
+              │                    │                    │
+   ┌──────────▼──────────┐  ┌───────▼───────────┐  ┌──────▼───────────┐
+   │   Gateway Service   │  │  PostgreSQL DB    │  │  Frontend (Vue)   │
+   │   (Port: 8083)      │  │  (Port: 5432)     │  │  (Port: 5173)    │
+   │                     │  │  Database: ets    │  │                  │
+   │ • JWT Auth Filter   │  └───────────────────┘  └──────────────────┘
+   │ • Route Dispatcher  │
+   │ • Role-based Auth   │
+   └────────────────────┘
 ```
-
-> **Lưu ý:** API Gateway (xác thực & phân quyền JWT) đang trong lộ trình phát triển. Hiện tại, mỗi service chạy độc lập.
 
 ---
 
 ## 🛠️ Công nghệ sử dụng
 
-| Thành phần          | Công nghệ                              |
-|---------------------|----------------------------------------|
-| Language            | Java 17                                |
-| Framework           | Spring Boot 4.0.3                      |
-| Service Discovery   | Spring Cloud Netflix Eureka 2025.1.0   |
-| Database            | PostgreSQL 15+                         |
-| ORM                 | Spring Data JPA / Hibernate            |
-| API Docs            | SpringDoc OpenAPI (Swagger UI) 2.8.5   |
-| Build Tool          | Apache Maven                           |
-| Containerization    | Docker & Docker Compose                |
-| Utilities           | Lombok, Spring Validation              |
-| Security            | JWT (Access Token + Refresh Token)     |
+| Thành phần          | Công nghệ                                    |
+|---------------------|----------------------------------------------|
+| Language            | Java 17                                      |
+| Framework           | Spring Boot 3.2.5                           |
+| Service Discovery   | Spring Cloud Netflix Eureka 2023.0.2        |
+| API Gateway         | Spring Cloud Gateway                         |
+| Database            | PostgreSQL 15+                               |
+| ORM                 | Spring Data JPA / Hibernate 6.4             |
+| API Docs            | SpringDoc OpenAPI (Swagger UI) 2.3.0         |
+| Frontend            | Vue.js 3 + Vite                              |
+| Build Tool          | Apache Maven                                 |
+| Containerization    | Docker & Docker Compose                      |
+| Utilities           | Lombok, MapStruct, Spring Validation         |
+| Security            | JWT (Access Token + Refresh Token)           |
 
 ---
 
@@ -77,59 +82,91 @@ Hệ thống gồm **4 microservices** độc lập, giao tiếp nội bộ qua 
 ```
 event_ticketing_system/
 │
-├── docker-compose.yml          # Orchestration cho Database + Eureka
+├── docker-compose.yml              # Orchestration cho Database + Eureka
 │
-├── database_server/            # PostgreSQL container config
+├── pom.xml                         # Parent POM (Multi-module Maven)
+│
+├── sql/                            # Database scripts
+│   └── fake_data.sql              # Dữ liệu mẫu
+│
+├── database_server/               # PostgreSQL container config
 │   ├── Dockerfile
-│   └── .env                    # Biến môi trường DB
+│   └── .env
 │
-├── eureka_service/             # Service Discovery (port 8761)
+├── eureka_service/                # Service Discovery (port 8761)
 │   ├── Dockerfile
 │   ├── .env
 │   └── src/
 │
-├── user_service/               # Xác thực & quản lý người dùng (port 8080)
+├── gateway_service/                # API Gateway (port 8083)
 │   ├── pom.xml
-│   └── src/
-│       └── main/java/.../
-│           ├── controller/     # AuthController, UserController, AdminController
-│           ├── service/
-│           ├── repository/
-│           ├── dto/
-│           └── util/
+│   └── src/main/java/.../
+│       ├── config/                # Route configuration
+│       ├── filter/                # JWT Auth Filter
+│       └── security/              # Security config
 │
-├── event_catalog_service/      # Quản lý sự kiện & ticket tiers (port 8081)
+├── user_service/                  # Xác thực & quản lý người dùng (port 8080)
 │   ├── pom.xml
-│   └── src/
-│       └── main/java/.../
-│           ├── controller/     # EventController
-│           ├── service/
-│           ├── repository/
-│           ├── dto/
-│           └── util/
+│   └── src/main/java/.../
+│       ├── controller/             # AuthController, UserController, AdminController
+│       ├── service/
+│       ├── repository/
+│       ├── dto/
+│       ├── entity/
+│       └── util/
 │
-└── booking_service/            # Đặt vé & lịch sử (port 8082)
-    ├── pom.xml
-    └── src/
-        └── main/java/.../
-            ├── controller/     # BookingController
-            ├── service/
-            ├── repository/
-            ├── dto/
-            └── util/
+├── event_catalog_service/          # Quản lý sự kiện & ticket tiers (port 8081)
+│   ├── pom.xml
+│   └── src/main/java/.../
+│       ├── controller/            # EventController, FileController
+│       ├── service/
+│       ├── repository/
+│       ├── dto/
+│       ├── entity/
+│       └── util/
+│
+├── booking_service/               # Đặt vé & lịch sử (port 8082)
+│   ├── pom.xml
+│   └── src/main/java/.../
+│       ├── controller/            # BookingController
+│       ├── service/
+│       ├── repository/
+│       ├── dto/
+│       ├── entity/
+│       └── util/
+│
+├── library/                       # Shared libraries
+│   ├── vuhso-common/              # Common utilities, exceptions, constants
+│   │   ├── pom.xml
+│   │   └── src/main/java/.../
+│   └── vuhso-data/               # Shared data layer (entities, repositories)
+│       ├── pom.xml
+│       └── src/main/java/.../
+│
+└── frontend/                     # Vue.js frontend application
+    └── event_ticket/              # Main frontend project
+        ├── package.json
+        ├── vite.config.js
+        └── src/
+            ├── components/
+            ├── views/
+            ├── router/
+            ├── stores/
+            └── assets/
 ```
 
 ---
 
 ## 💻 Yêu cầu hệ thống
 
-| Công cụ       | Phiên bản tối thiểu |
-|---------------|---------------------|
-| Java JDK      | 17+                 |
-| Apache Maven  | 3.8+                |
-| Docker        | 20.10+              |
-| Docker Compose| 2.0+                |
-| PostgreSQL    | 15+ *(nếu chạy local thủ công)* |
+| Công cụ           | Phiên bản tối thiểu |
+|-------------------|---------------------|
+| Java JDK         | 17+                 |
+| Apache Maven     | 3.8+                |
+| Node.js          | 18+ (cho frontend) |
+| Docker           | 20.10+              |
+| Docker Compose   | 2.0+                |
+| PostgreSQL       | 15+ *(nếu chạy local)* |
 
 ---
 
@@ -187,7 +224,7 @@ Sau khi Docker đã khởi động Database và Eureka, chạy từng service th
 
 #### ① Eureka Service (Service Discovery)
 
-> **Ưu tiên cao nhất** — Các service khác sẽ đăng ký vào đây.  
+> **Ưu tiên cao nhất** — Các service khác sẽ đăng ký vào đây.
 > Nếu đã dùng Docker Compose ở Bước 3, bỏ qua bước này.
 
 ```bash
@@ -199,7 +236,20 @@ Kiểm tra: [http://localhost:8761](http://localhost:8761)
 
 ---
 
-#### ② User Service (Authentication & User Management)
+#### ② Gateway Service (API Gateway)
+
+```bash
+cd gateway_service
+./mvnw spring-boot:run
+```
+
+Service khởi động tại: `http://localhost:8083`
+
+> Đây là điểm vào duy nhất cho tất cả các microservice. JWT Authentication được xử lý tại đây.
+
+---
+
+#### ③ User Service (Authentication & User Management)
 
 ```bash
 cd user_service
@@ -210,7 +260,7 @@ Service khởi động tại: `http://localhost:8080`
 
 ---
 
-#### ③ Event Catalog Service (Event & Ticket Tier Management)
+#### ④ Event Catalog Service (Event & Ticket Tier Management)
 
 ```bash
 cd event_catalog_service
@@ -221,7 +271,7 @@ Service khởi động tại: `http://localhost:8081`
 
 ---
 
-#### ④ Booking Service (Ticket Booking)
+#### ⑤ Booking Service (Ticket Booking)
 
 ```bash
 cd booking_service
@@ -232,15 +282,31 @@ Service khởi động tại: `http://localhost:8082`
 
 ---
 
+#### ⑥ Frontend (Vue.js)
+
+```bash
+cd frontend/event_ticket
+npm install
+npm run dev
+```
+
+Frontend khởi động tại: `http://localhost:5173`
+
+---
+
 #### ▶️ Build JAR và chạy (Production)
 
 ```bash
 # Build tất cả services
-cd user_service && ./mvnw clean package -DskipTests
+cd eureka_service && ./mvnw clean package -DskipTests
+cd ../gateway_service && ./mvnw clean package -DskipTests
+cd ../user_service && ./mvnw clean package -DskipTests
 cd ../event_catalog_service && ./mvnw clean package -DskipTests
 cd ../booking_service && ./mvnw clean package -DskipTests
 
 # Chạy JAR
+java -jar eureka_service/target/eureka_service-0.0.1-SNAPSHOT.jar
+java -jar gateway_service/target/gateway_service-0.0.1-SNAPSHOT.jar
 java -jar user_service/target/user_service-0.0.1-SNAPSHOT.jar
 java -jar event_catalog_service/target/event_catalog_service-0.0.1-SNAPSHOT.jar
 java -jar booking_service/target/booking_service-0.0.1-SNAPSHOT.jar
@@ -260,9 +326,13 @@ Cấu hình mặc định của mỗi service (trong `application.yaml`):
 |                       | `POSTGRESQL_PORT`     | `5432`                |
 | **Eureka**            | `EUREKA_SERVER_PORT`  | `8761`                |
 |                       | `EUREKA_HOSTNAME`     | `eureka_service`      |
-| **User Service**      | JWT Secret (Base64)   | *(xem application.yaml)* |
-|                       | Access Token TTL      | `900000` ms (15 phút) |
-|                       | Refresh Token TTL     | `86400000` ms (24 giờ) |
+| **Gateway**           | `JWT_SECRET`          | *(xem application.yaml)* |
+|                       | `JWT_ACCESS_TTL`      | `900000` ms (15 phút) |
+|                       | `JWT_REFRESH_TTL`     | `86400000` ms (24 giờ) |
+| **User Service**      | Server Port           | `8080`                |
+| **Event Catalog**     | Server Port           | `8081`                |
+| **Booking Service**   | Server Port           | `8082`                |
+| **Gateway Service**   | Server Port           | `8083`                |
 
 > ⚠️ **Lưu ý bảo mật:** Thay đổi `jwt.secret` và mật khẩu database trước khi deploy lên môi trường production.
 
@@ -270,14 +340,15 @@ Cấu hình mặc định của mỗi service (trong `application.yaml`):
 
 ## 📡 API Reference
 
-### 🔑 User Service — `http://localhost:8080`
+> **Lưu ý:** Tất cả các request nên được gửi qua **Gateway Service** tại `http://localhost:8083`
 
-#### Auth API (`/api/v1/auth`)
+### 🔑 User Service — Auth API (`/api/v1/auth`)
 
 | Method | Endpoint              | Mô tả                    | Auth yêu cầu |
 |--------|-----------------------|--------------------------|--------------|
 | `POST` | `/api/v1/auth/register` | Đăng ký tài khoản mới   | ❌ Không      |
 | `POST` | `/api/v1/auth/login`    | Đăng nhập, nhận JWT      | ❌ Không      |
+| `POST` | `/api/v1/auth/refresh`   | Làm mới Access Token     | ❌ Không      |
 
 **Ví dụ — Đăng ký:**
 ```json
@@ -300,7 +371,7 @@ POST /api/v1/auth/login
 
 ---
 
-#### User API (`/api/v1/users`)
+### 👤 User Service — User API (`/api/v1/users`)
 
 | Method  | Endpoint                    | Mô tả                     | Auth yêu cầu |
 |---------|-----------------------------|---------------------------|--------------|
@@ -309,7 +380,7 @@ POST /api/v1/auth/login
 
 ---
 
-#### Admin API (`/api/v1/admin`)
+### 🛡️ User Service — Admin API (`/api/v1/admin`)
 
 | Method   | Endpoint                          | Mô tả                    | Auth yêu cầu  |
 |----------|-----------------------------------|--------------------------|---------------|
@@ -319,51 +390,43 @@ POST /api/v1/auth/login
 
 ---
 
-### 🎪 Event Catalog Service — `http://localhost:8081`
+### 🎪 Event Catalog Service — Event API (`/api/events`)
 
-#### Event API (`/api/events`)
-
-| Method | Endpoint               | Mô tả                                          | Auth yêu cầu    |
-|--------|------------------------|------------------------------------------------|-----------------|
-| `GET`  | `/api/events`          | Lấy danh sách sự kiện (phân trang + lọc)       | ❌ Không         |
-| `GET`  | `/api/events/{id}`     | Xem chi tiết sự kiện + tất cả ticket tiers     | ❌ Không         |
-| `POST` | `/api/events`          | Tạo sự kiện mới                               | ✅ Admin/Organizer |
-| `POST` | `/api/events/{id}/tiers` | Thêm ticket tiers cho sự kiện              | ✅ Admin         |
+| Method | Endpoint                 | Mô tả                                        | Auth yêu cầu      |
+|--------|--------------------------|----------------------------------------------|-------------------|
+| `GET`  | `/api/events`            | Lấy danh sách sự kiện (phân trang + lọc)     | ❌ Không          |
+| `GET`  | `/api/events/{id}`       | Xem chi tiết sự kiện + tất cả ticket tiers    | ❌ Không          |
+| `POST` | `/api/events`            | Tạo sự kiện mới                             | ✅ Admin/Organizer |
+| `POST` | `/api/events/{id}/tiers` | Thêm ticket tiers cho sự kiện               | ✅ Admin           |
 
 **Query Parameters cho `GET /api/events`:**
-| Param      | Kiểu     | Mô tả                                      | Mặc định |
-|------------|----------|--------------------------------------------|----------|
-| `location` | `string` | Lọc theo địa điểm (không phân biệt hoa/thường) | -     |
-| `dateFrom` | `string` | Lọc từ ngày (ISO 8601: `2025-01-01T00:00:00`) | -  |
-| `dateTo`   | `string` | Lọc đến ngày (ISO 8601: `2026-12-31T23:59:59`) | - |
-| `page`     | `int`    | Số trang (bắt đầu từ 0)                    | `0`      |
-| `size`     | `int`    | Số item mỗi trang                          | `10`     |
+| Param      | Kiểu     | Mô tả                                                    | Mặc định |
+|------------|----------|----------------------------------------------------------|----------|
+| `location` | `string` | Lọc theo địa điểm (không phân biệt hoa/thường)          | -        |
+| `dateFrom` | `string` | Lọc từ ngày (ISO 8601: `2025-01-01T00:00:00`)           | -        |
+| `dateTo`   | `string` | Lọc đến ngày (ISO 8601: `2026-12-31T23:59:59`)          | -        |
+| `page`     | `int`    | Số trang (bắt đầu từ 0)                                 | `0`      |
+| `size`     | `int`    | Số item mỗi trang                                       | `10`     |
 
 **Ví dụ — Lọc sự kiện tại Hà Nội:**
 ```
 GET /api/events?location=Hanoi&page=0&size=10
 ```
 
-📎 Swagger UI: [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
-
 ---
 
-### 🎫 Booking Service — `http://localhost:8082`
+### 🎫 Booking Service — Booking API (`/api/bookings`)
 
-#### Booking API (`/api/bookings`)
-
-> Header `X-User-Id` được **API Gateway** tự động inject sau khi xác thực JWT — **không gửi từ client**.
-
-| Method | Endpoint                 | Mô tả                                        | Auth yêu cầu |
-|--------|--------------------------|----------------------------------------------|--------------|
-| `POST` | `/api/bookings`          | Tạo đặt vé mới (trạng thái: `PENDING`)       | ✅ JWT        |
-| `GET`  | `/api/bookings/{id}`     | Xem chi tiết đơn đặt vé theo ID             | ✅ JWT        |
+| Method | Endpoint                   | Mô tả                                      | Auth yêu cầu |
+|--------|----------------------------|--------------------------------------------|--------------|
+| `POST` | `/api/bookings`            | Tạo đặt vé mới (trạng thái: `PENDING`)     | ✅ JWT        |
+| `GET`  | `/api/bookings/{id}`       | Xem chi tiết đơn đặt vé theo ID            | ✅ JWT        |
 | `GET`  | `/api/bookings/my-bookings` | Xem lịch sử đặt vé của bản thân          | ✅ JWT        |
 
 **Ví dụ — Tạo đặt vé:**
 ```json
 POST /api/bookings
-X-User-Id: 42
+Authorization: Bearer <token>
 
 {
   "items": [
@@ -374,8 +437,6 @@ X-User-Id: 42
 ```
 
 > 🔒 **Tính năng chống bán quá vé (Overselling Prevention):** Booking Service sử dụng **Pessimistic Locking** trên database để đảm bảo tính nhất quán khi nhiều người đặt cùng lúc. Đơn hàng sẽ hết hạn sau **10 phút** nếu chưa thanh toán.
-
-📎 Swagger UI: [http://localhost:8082/swagger-ui.html](http://localhost:8082/swagger-ui.html)
 
 ---
 
@@ -411,11 +472,13 @@ Interactive API documentation được tích hợp sẵn cho:
 
 | Service               | Swagger UI URL                                |
 |-----------------------|-----------------------------------------------|
+| User Service          | http://localhost:8080/swagger-ui.html         |
 | Event Catalog Service | http://localhost:8081/swagger-ui.html         |
 | Booking Service       | http://localhost:8082/swagger-ui.html         |
 | API Docs (JSON)       | http://localhost:8081/api-docs                |
 | API Docs (JSON)       | http://localhost:8082/api-docs                |
 | Eureka Dashboard      | http://localhost:8761                         |
+| Gateway Health        | http://localhost:8083/actuator/health         |
 
 ---
 
@@ -425,7 +488,8 @@ Interactive API documentation được tích hợp sẵn cho:
 - [x] Event Catalog Service — CRUD sự kiện & ticket tiers
 - [x] Booking Service — Đặt vé với Pessimistic Locking
 - [x] Eureka Service Discovery
-- [ ] API Gateway — Xác thực JWT tập trung, phân quyền theo role
+- [x] Gateway Service — JWT Auth Filter & Route Dispatcher
+- [x] Common Library — Shared utilities & data layer
 - [ ] Payment Service — Tích hợp thanh toán
 - [ ] Notification Service — Email/SMS xác nhận đặt vé
 - [ ] CI/CD Pipeline — GitLab CI
