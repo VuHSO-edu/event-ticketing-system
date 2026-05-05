@@ -48,7 +48,9 @@ public class EventController {
 
             @Parameter(description = "Page number (0-indexed, default: 0)") @RequestParam(defaultValue = "0") int page,
 
-            @Parameter(description = "Items per page (default: 10)") @RequestParam(defaultValue = "10") int size) {
+            @Parameter(description = "Items per page (default: 10)") @RequestParam(defaultValue = "10") int size,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @RequestHeader(value = "X-Role", required = false) String role) {
 
         EventFilterRequest request = new EventFilterRequest();
         request.setLocation(location);
@@ -58,6 +60,10 @@ public class EventController {
             request.setDateFrom(LocalDateTime.parse(dateFrom));
         if (dateTo != null)
             request.setDateTo(LocalDateTime.parse(dateTo));
+
+        if ("ORGANIZER".equalsIgnoreCase(role) && userId != null) {
+            request.setOrganizerId(userId);
+        }
 
         return BaseResponse.success(eventService.getEvents(request));
     }
@@ -80,7 +86,9 @@ public class EventController {
 
             @Parameter(description = "Page number (0-indexed, default: 0)") @RequestParam(defaultValue = "0") int page,
 
-            @Parameter(description = "Items per page (default: 10)") @RequestParam(defaultValue = "10") int size) {
+            @Parameter(description = "Items per page (default: 10)") @RequestParam(defaultValue = "10") int size,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @RequestHeader(value = "X-Role", required = false) String role) {
 
         EventFilterRequest request = new EventFilterRequest();
         request.setSearch(q);
@@ -92,6 +100,10 @@ public class EventController {
             request.setDateFrom(LocalDateTime.parse(dateFrom));
         if (dateTo != null)
             request.setDateTo(LocalDateTime.parse(dateTo));
+
+        if ("ORGANIZER".equalsIgnoreCase(role) && userId != null) {
+            request.setOrganizerId(userId);
+        }
 
         return BaseResponse.success(eventService.searchEvents(request));
     }
@@ -115,8 +127,10 @@ public class EventController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public BaseResponse<EventResponse> createEvent(
-            @Valid @RequestBody CreateEventRequest request) {
-        return BaseResponse.success("Event created successfully", eventService.createEvent(request));
+            @Valid @RequestBody CreateEventRequest request,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId) {
+        return BaseResponse.success("Event created successfully",
+                eventService.createEvent(request, userId));
     }
 
     @Operation(summary = "Add ticket tiers to an event", description = "Adds one or more ticket tiers to an existing event. Requires Admin role (enforced by API Gateway).")

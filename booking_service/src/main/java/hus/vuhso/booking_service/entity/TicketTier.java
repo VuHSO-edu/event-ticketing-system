@@ -38,4 +38,8 @@ public class TicketTier {
 
     @Column(name = "available_quantity", nullable = false)
     private Integer availableQuantity;
+
+    @Version
+    @Column(name = "version")
+    private Integer version;
 }

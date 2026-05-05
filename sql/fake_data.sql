@@ -1,6 +1,10 @@
 -- Fake Data for Event Ticketing System
 -- Run after tables are created by Hibernate (ddl-auto: update)
--- If column 'envent_date' exists, rename it: ALTER TABLE events RENAME COLUMN envent_date TO event_date;
+
+-- ============================================
+-- ADD organizer_id column to events table
+-- ============================================
+ALTER TABLE events ADD COLUMN IF NOT EXISTS organizer_id BIGINT;
 
 -- ============================================
 -- RES_FILE TABLE (for binary file storage)
@@ -21,35 +25,35 @@ CREATE TABLE IF NOT EXISTS res_file (
 -- Note: file_id references res_file.id for avatar
 -- ============================================
 INSERT INTO users (username, password, email, role, "createdAt", "updatedAt", "isDeleted", access_token, refresh_token, file_id) VALUES
-('admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.e.r9kF/cXzCXGQ9K6', 'admin@event.com', 'ADMIN', NOW(), NOW(), 'N', NULL, NULL, NULL),
-('organizer1', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.e.r9kF/cXzCXGQ9K6', 'organizer1@event.com', 'ORGANIZER', NOW(), NOW(), 'N', NULL, NULL, NULL),
-('user1', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.e.r9kF/cXzCXGQ9K6', 'user1@event.com', 'USER', NOW(), NOW(), 'N', NULL, NULL, NULL),
-('user2', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.e.r9kF/cXzCXGQ9K6', 'user2@event.com', 'USER', NOW(), NOW(), 'N', NULL, NULL, NULL),
-('user3', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.e.r9kF/cXzCXGQ9K6', 'user3@event.com', 'USER', NOW(), NOW(), 'N', NULL, NULL, NULL);
+('admin', '$2a$12$lpNnOk.knqwAYstKCNMDo.S36q3P08a2/JlagN5mzIBq24zi1A4YK', 'admin@event.com', 'ADMIN', NOW(), NOW(), 'N', NULL, NULL, NULL),
+('organizer1', '$2a$12$lpNnOk.knqwAYstKCNMDo.S36q3P08a2/JlagN5mzIBq24zi1A4YK', 'organizer1@event.com', 'ORGANIZER', NOW(), NOW(), 'N', NULL, NULL, NULL),
+('user1', '$2a$12$lpNnOk.knqwAYstKCNMDo.S36q3P08a2/JlagN5mzIBq24zi1A4YK', 'user1@event.com', 'USER', NOW(), NOW(), 'N', NULL, NULL, NULL),
+('user2', '$2a$12$lpNnOk.knqwAYstKCNMDo.S36q3P08a2/JlagN5mzIBq24zi1A4YK', 'user2@event.com', 'USER', NOW(), NOW(), 'N', NULL, NULL, NULL),
+('user3', '$2a$12$lpNnOk.knqwAYstKCNMDo.S36q3P08a2/JlagN5mzIBq24zi1A4YK', 'user3@event.com', 'USER', NOW(), NOW(), 'N', NULL, NULL, NULL);
 
 -- ============================================
--- EVENTS (note: DB has BOTH envent_status AND event_status columns)
+-- EVENTS
 -- Note: file_id references res_file.id for event image
 -- ============================================
-INSERT INTO events (id, title, description, location, event_date, envent_status, event_status, file_id) VALUES
-(1, 'Tech Conference 2026', 'Annual technology conference featuring the latest innovations in AI, Cloud, and DevOps', 'Ho Chi Minh City Convention Center', '2026-06-15 09:00:00', 'PUBLISHED', 'PUBLISHED', NULL),
-(2, 'Music Festival', '3-day outdoor music festival with top Vietnamese and international artists', 'Vung Tau Beach', '2026-07-20 16:00:00', 'PUBLISHED', 'PUBLISHED', NULL),
-(3, 'Startup Weekend', '54-hour startup hackathon for entrepreneurs and developers', 'FPT University HCM', '2026-05-10 18:00:00', 'PUBLISHED', 'PUBLISHED', NULL),
-(4, 'Food Festival', 'Celebration of Vietnamese cuisine with local and international food vendors', 'Saigon Sky Garden', '2026-08-05 10:00:00', 'PUBLISHED', 'PUBLISHED', NULL),
-(5, 'Art Exhibition', 'Modern art exhibition showcasing contemporary Vietnamese artists', 'Reunion Island Gallery', '2026-04-20 09:00:00', 'PUBLISHED', 'PUBLISHED', NULL),
-(6, 'Sports Day', 'Corporate sports day with football, badminton and relay races', 'Thao Dien Sports Complex', '2026-05-25 07:00:00', 'PUBLISHED', 'PUBLISHED', NULL),
-(7, 'Coding Bootcamp', 'Intensive 3-day programming bootcamp for beginners', 'Tech Hub District 1', '2026-06-01 08:00:00', 'PUBLISHED', 'PUBLISHED', NULL),
-(8, 'Comedy Night', 'Stand-up comedy show featuring popular Vietnamese comedians', 'Acoustic Bar', '2026-04-30 20:00:00', 'PUBLISHED', 'PUBLISHED', NULL),
-(9, 'Wine Tasting', 'Premium wine tasting event with sommeliers', 'Renaissance Hotel', '2026-05-15 19:00:00', 'PUBLISHED', 'PUBLISHED', NULL),
-(10, 'Book Fair', 'Annual book fair with discounts and author meet-and-greet', 'Tan Binh Exhibition Center', '2026-07-01 09:00:00', 'PUBLISHED', 'PUBLISHED', NULL)
+INSERT INTO events (id, title, description, location, event_date, event_status, file_id, organizer_id) VALUES
+(1, 'Tech Conference 2026', 'Annual technology conference featuring the latest innovations in AI, Cloud, and DevOps', 'Ho Chi Minh City Convention Center', '2026-06-15 09:00:00', 'PUBLISHED', NULL, 2),
+(2, 'Music Festival', '3-day outdoor music festival with top Vietnamese and international artists', 'Vung Tau Beach', '2026-07-20 16:00:00', 'PUBLISHED', NULL, 2),
+(3, 'Startup Weekend', '54-hour startup hackathon for entrepreneurs and developers', 'FPT University HCM', '2026-05-10 18:00:00', 'PUBLISHED', NULL, 2),
+(4, 'Food Festival', 'Celebration of Vietnamese cuisine with local and international food vendors', 'Saigon Sky Garden', '2026-08-05 10:00:00', 'PUBLISHED', NULL, 2),
+(5, 'Art Exhibition', 'Modern art exhibition showcasing contemporary Vietnamese artists', 'Reunion Island Gallery', '2026-04-20 09:00:00', 'PUBLISHED', NULL, 2),
+(6, 'Sports Day', 'Corporate sports day with football, badminton and relay races', 'Thao Dien Sports Complex', '2026-05-25 07:00:00', 'PUBLISHED', NULL, 2),
+(7, 'Coding Bootcamp', 'Intensive 3-day programming bootcamp for beginners', 'Tech Hub District 1', '2026-06-01 08:00:00', 'PUBLISHED', NULL, 2),
+(8, 'Comedy Night', 'Stand-up comedy show featuring popular Vietnamese comedians', 'Acoustic Bar', '2026-04-30 20:00:00', 'PUBLISHED', NULL, 2),
+(9, 'Wine Tasting', 'Premium wine tasting event with sommeliers', 'Renaissance Hotel', '2026-05-15 19:00:00', 'PUBLISHED', NULL, 2),
+(10, 'Book Fair', 'Annual book fair with discounts and author meet-and-greet', 'Tan Binh Exhibition Center', '2026-07-01 09:00:00', 'PUBLISHED', NULL, 2)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   description = EXCLUDED.description,
   location = EXCLUDED.location,
   event_date = EXCLUDED.event_date,
-  envent_status = EXCLUDED.envent_status,
   event_status = EXCLUDED.event_status,
-  file_id = EXCLUDED.file_id;
+  file_id = EXCLUDED.file_id,
+  organizer_id = EXCLUDED.organizer_id;
 
 -- ============================================
 -- TICKET TIERS

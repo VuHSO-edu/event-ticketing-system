@@ -44,6 +44,10 @@ public final class EventSpecification {
                         root.get("eventDate"), request.getDateTo()));
             }
 
+            if (request.getOrganizerId() != null) {
+                predicates.add(cb.equal(root.get("organizerId"), request.getOrganizerId()));
+            }
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
@@ -77,6 +81,10 @@ public final class EventSpecification {
             if (request.getDateTo() != null) {
                 predicates.add(cb.lessThanOrEqualTo(
                         root.get("eventDate"), request.getDateTo()));
+            }
+
+            if (request.getOrganizerId() != null) {
+                predicates.add(cb.equal(root.get("organizerId"), request.getOrganizerId()));
             }
 
             query.distinct(true);

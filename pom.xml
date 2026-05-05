@@ -24,6 +24,8 @@
         <module>eureka_service</module>
         <module>event_catalog_service</module>
         <module>user_service</module>
+        <module>recommendation_service</module>
+        <module>notification_service</module>
         <module>library/vuhso-common</module>
     </modules>
 

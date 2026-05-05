@@ -4,6 +4,7 @@ import hus.vuhso.booking_service.dto.request.PaymentConfirmationRequest;
 import hus.vuhso.booking_service.dto.response.PaymentResponse;
 import hus.vuhso.booking_service.entity.Booking;
 import hus.vuhso.booking_service.entity.role.BookingStatus;
+import hus.vuhso.booking_service.kafka.BookingEventProducer;
 import hus.vuhso.booking_service.repository.BookingRepository;
 import hus.vuhso.booking_service.service.PaymentService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import java.time.LocalDateTime;
 public class PaymentServiceImpl implements PaymentService {
 
     private final BookingRepository bookingRepository;
+    private final BookingEventProducer bookingEventProducer;
 
     @Override
     @Transactional
@@ -42,6 +44,8 @@ public class PaymentServiceImpl implements PaymentService {
         booking = bookingRepository.save(booking);
 
         log.info("Payment confirmed for booking: {}", bookingId);
+
+        bookingEventProducer.sendBookingPaid(booking.getId(), booking.getUserId(), booking.getEventId());
 
         return PaymentResponse.builder()
                 .bookingId(booking.getId())

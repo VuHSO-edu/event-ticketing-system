@@ -41,6 +41,9 @@ public class Event {
     @Column(name = "file_id")
     private Long fileId;
 
+    @Column(name = "organizer_id")
+    private Long organizerId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "file_id", insertable = false, updatable = false)
     private ResFile file;

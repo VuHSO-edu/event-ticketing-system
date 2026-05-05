@@ -14,25 +14,31 @@ import hus.vuhso.event_catalog_service.repository.EventRepository;
 import hus.vuhso.event_catalog_service.repository.TicketTiersRepository;
 import hus.vuhso.event_catalog_service.service.EventService;
 import hus.vuhso.event_catalog_service.util.EventSpecification;
+import hus.vuhso.vuhsocommon.dto.kafka.NewEventMessage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class EventServiceImpl implements EventService {
 
     private final EventRepository eventRepository;
     private final TicketTiersRepository ticketTiersRepository;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     // ─── GET /api/events ────────────────────────────────────────────────────
 
@@ -119,8 +125,13 @@ public class EventServiceImpl implements EventService {
     // ─── POST /api/events ────────────────────────────────────────────────────
 
     @Override
-    @Transactional
     public EventResponse createEvent(CreateEventRequest request) {
+        return createEvent(request, null);
+    }
+
+    @Override
+    @Transactional
+    public EventResponse createEvent(CreateEventRequest request, Long organizerId) {
         Event event = Event.builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
@@ -128,9 +139,22 @@ public class EventServiceImpl implements EventService {
                 .eventDate(request.getEventDate())
                 .eventStatus(request.getEventStatus())
                 .fileId(request.getFileId())
+                .organizerId(organizerId)
                 .build();
 
         Event saved = eventRepository.save(event);
+
+        NewEventMessage kafkaMsg = NewEventMessage.builder()
+                .eventId(saved.getId())
+                .title(saved.getTitle())
+                .description(saved.getDescription())
+                .location(saved.getLocation())
+                .eventDate(saved.getEventDate().toString())
+                .timestamp(Instant.now())
+                .build();
+        kafkaTemplate.send("new-events", saved.getId().toString(), kafkaMsg);
+        log.info("Sent new-event to Kafka: eventId={}, title={}", saved.getId(), saved.getTitle());
+
         return EventMapper.mapToResponse(saved);
     }
 

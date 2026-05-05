@@ -2,7 +2,10 @@ D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\j
 D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\config\MapstructConfig.java
 D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\exception\BusinessException.java
 D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\exception\GlobalExceptionHandler.java
+D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\dto\kafka\NewEventMessage.java
 D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\model\response\ApiError.java
+D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\dto\kafka\NotificationMessage.java
+D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\dto\kafka\BookingEventMessage.java
 D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\model\response\BaseResponse.java
 D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\model\request\SearchRequest.java
 D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\src\main\java\hus\vuhso\vuhsocommon\util\DateTimeUtils.java

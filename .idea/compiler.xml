@@ -9,6 +9,8 @@
         <outputRelativeToContentRoot value="true" />
         <module name="user_service" />
         <module name="eureka_service" />
+        <module name="notification_service" />
+        <module name="recommendation_service" />
         <module name="booking_service" />
         <module name="event_catalog_service" />
         <module name="gateway_service" />
@@ -39,6 +41,8 @@
       <module name="eureka_service" options="-parameters" />
       <module name="event_catalog_service" options="-parameters" />
       <module name="gateway_service" options="-parameters" />
+      <module name="notification_service" options="-parameters" />
+      <module name="recommendation_service" options="-parameters" />
       <module name="user_service" options="-parameters" />
       <module name="vuhso-common" options="-parameters" />
       <module name="vuhso-data" options="-parameters" />

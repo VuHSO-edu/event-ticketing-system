@@ -7,6 +7,8 @@
     <file url="file://$PROJECT_DIR$/gateway_service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/library/vuhso-common/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/library/vuhso-data/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/notification_service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/recommendation_service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/user_service/src/main/java" charset="UTF-8" />

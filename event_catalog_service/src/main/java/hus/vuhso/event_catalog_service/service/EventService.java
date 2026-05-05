@@ -24,6 +24,9 @@ public interface EventService {
     /** POST /api/events — create a new event */
     EventResponse createEvent(CreateEventRequest request);
 
+    /** POST /api/events — create a new event with organizer */
+    EventResponse createEvent(CreateEventRequest request, Long organizerId);
+
     /** POST /api/events/{id}/tiers — add ticket tiers to an event */
     List<TicketTierResponse> addTicketTiers(Long eventId, List<CreateTicketTierRequest> tiers);
 

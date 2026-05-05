@@ -129,9 +129,13 @@ export default function AdminEventsPage() {
         showToast('Event created successfully', 'success');
       }
 
-      if (eventId && tiers.length > 0) {
-        const tierPayload = tiers.map(t => ({
-          tierName: t.tierName,
+      const validTiers = tiers.filter(
+        t => t.tierName.trim() !== '' && Number(t.price) > 0 && Number(t.totalQuantity) >= 1
+      );
+
+      if (eventId && validTiers.length > 0) {
+        const tierPayload = validTiers.map(t => ({
+          tierName: t.tierName.trim(),
           price: Number(t.price),
           totalQuantity: Number(t.totalQuantity),
         }));

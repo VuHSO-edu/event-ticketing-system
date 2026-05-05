@@ -1,0 +1,10 @@
+hus.vuhso.vuhsocommon.config
+hus.vuhso.vuhsocommon.constants
+hus.vuhso.vuhsocommon.dto.kafka
+hus.vuhso.vuhsocommon.enums
+hus.vuhso.vuhsocommon.exception
+hus.vuhso.vuhsocommon.filter
+hus.vuhso.vuhsocommon.model
+hus.vuhso.vuhsocommon.model.request
+hus.vuhso.vuhsocommon.model.response
+hus.vuhso.vuhsocommon.util

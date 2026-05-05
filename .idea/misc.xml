@@ -21,6 +21,8 @@
         <option value="$PROJECT_DIR$/pom.xml" />
         <option value="$PROJECT_DIR$/library/vuhso-data/pom.xml" />
         <option value="$PROJECT_DIR$/gateway_service/pom.xml" />
+        <option value="$PROJECT_DIR$/notification_service/pom.xml" />
+        <option value="$PROJECT_DIR$/recommendation_service/pom.xml" />
       </list>
     </option>
   </component>
