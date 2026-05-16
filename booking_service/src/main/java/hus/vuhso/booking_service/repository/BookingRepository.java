@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -24,4 +25,14 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     java.util.Optional<Booking> findWithItemsById(@Param("id") Long id);
 
     List<Booking> findByUserIdOrderByCreatedAtDesc(Long userId);
+
+    long countByStatus(BookingStatus status);
+
+    @Query("SELECT COALESCE(SUM(b.totalAmount), 0) FROM Booking b WHERE b.status = :status")
+    BigDecimal sumTotalAmountByStatus(@Param("status") BookingStatus status);
+
+    @Query("SELECT COALESCE(SUM(b.totalAmount), 0) FROM Booking b")
+    BigDecimal sumAllTotalAmount();
+
+    List<Booking> findByEventId(Long eventId);
 }

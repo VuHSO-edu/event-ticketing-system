@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { eventService, fileService } from '../services/api';
 import type { EventResponse } from '../types/api';
+import { formatCurrency, getCategoryIcon } from '../utils/format';
 
 export default function EventsPage() {
   const { t } = useTranslation();
@@ -138,11 +139,17 @@ export default function EventsPage() {
                       <span className="material-symbols-outlined text-[16px]">location_on</span>
                       <span className="font-body-sm text-body-sm truncate">{event.location}</span>
                     </div>
+                    {event.category && (
+                      <div className="inline-flex items-center gap-xs text-secondary-fixed">
+                        <span className="material-symbols-outlined text-[16px]">{getCategoryIcon(event.category)}</span>
+                        <span className="font-label-sm text-label-sm">{t(`events.categoryList.${event.category.toLowerCase()}`)}</span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-end justify-between mt-auto pt-md border-t border-surface-variant/50">
                     <div>
                       <span className="font-label-sm text-label-sm text-outline block mb-base">{t('events.from')}</span>
-                      <span className="font-headline-md text-[20px] text-white">{event.minPrice != null ? `$${event.minPrice.toFixed(2)}` : 'Free'}</span>
+                      <span className="font-headline-md text-[20px] text-white">{event.minPrice != null ? formatCurrency(event.minPrice, event.currency) : 'Free'}</span>
                     </div>
                     <button className="bg-primary-container text-on-primary-container font-label-md text-label-md px-sm py-2 rounded-md hover:bg-primary hover:text-on-primary transition-colors active:scale-95 duration-150">
                       {t('common.viewDetails')}

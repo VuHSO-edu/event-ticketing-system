@@ -21,6 +21,8 @@ public class EventFilterRequest {
 
     private String status;
 
+    private String category;
+
     private Long organizerId;
 
     @Min(value = 0, message = "Page must be >= 0")

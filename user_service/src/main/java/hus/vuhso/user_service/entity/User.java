@@ -48,6 +48,16 @@ public class User {
     @Column(name = "isDeleted", nullable = false)
     private String isDeleted;
 
+    @Column(name = "is_verified", nullable = false, columnDefinition = "BOOLEAN DEFAULT false")
+    @Builder.Default
+    private Boolean isVerified = false;
+
+    @Column(name = "otp", length = 10, columnDefinition = "VARCHAR(10) DEFAULT NULL")
+    private String otp;
+
+    @Column(name = "otp_expiry", columnDefinition = "TIMESTAMP DEFAULT NULL")
+    private LocalDateTime otpExpiry;
+
     @Column(name = "access_token", length = 5000, nullable = true)
     private String accessToken;
 

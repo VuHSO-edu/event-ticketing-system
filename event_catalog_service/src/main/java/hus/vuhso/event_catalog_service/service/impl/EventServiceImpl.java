@@ -9,6 +9,7 @@ import hus.vuhso.event_catalog_service.dto.response.PagedResponse;
 import hus.vuhso.event_catalog_service.dto.response.TicketTierResponse;
 import hus.vuhso.event_catalog_service.entity.Event;
 import hus.vuhso.event_catalog_service.entity.TicketTiers;
+import hus.vuhso.event_catalog_service.entity.role.PublishStatus;
 import hus.vuhso.event_catalog_service.mapper.EventMapper;
 import hus.vuhso.event_catalog_service.repository.EventRepository;
 import hus.vuhso.event_catalog_service.repository.TicketTiersRepository;
@@ -24,11 +25,13 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -39,6 +42,22 @@ public class EventServiceImpl implements EventService {
     private final EventRepository eventRepository;
     private final TicketTiersRepository ticketTiersRepository;
     private final KafkaTemplate<String, Object> kafkaTemplate;
+
+    // ─── Scheduled Event Publishing ───────────────────────────────────────
+
+    @Scheduled(fixedDelay = 60000)
+    @Transactional
+    public void publishScheduledEvents() {
+        List<Event> scheduledEvents = eventRepository.findByPublishStatusAndPublishAtBefore(
+                PublishStatus.SCHEDULED, LocalDateTime.now());
+
+        for (Event event : scheduledEvents) {
+            event.setPublishStatus(PublishStatus.PUBLISHED);
+            event.setEventStatus(hus.vuhso.event_catalog_service.entity.role.EventStatus.PUBLISHED);
+            eventRepository.save(event);
+            log.info("Auto-published scheduled event: id={}, title={}", event.getId(), event.getTitle());
+        }
+    }
 
     // ─── GET /api/events ────────────────────────────────────────────────────
 
@@ -132,12 +151,22 @@ public class EventServiceImpl implements EventService {
     @Override
     @Transactional
     public EventResponse createEvent(CreateEventRequest request, Long organizerId) {
+        validatePublishSchedule(request.getPublishStatus(), request.getPublishAt());
+
+        String currency = request.getCurrency() != null ? request.getCurrency() : "USD";
+        PublishStatus publishStatus = request.getPublishStatus() != null
+                ? request.getPublishStatus() : PublishStatus.PUBLISHED;
+
         Event event = Event.builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .location(request.getLocation())
                 .eventDate(request.getEventDate())
                 .eventStatus(request.getEventStatus())
+                .publishAt(request.getPublishAt())
+                .publishStatus(publishStatus)
+                .category(request.getCategory())
+                .currency(currency)
                 .fileId(request.getFileId())
                 .organizerId(organizerId)
                 .build();
@@ -163,7 +192,6 @@ public class EventServiceImpl implements EventService {
     @Override
     @Transactional
     public List<TicketTierResponse> addTicketTiers(Long eventId, List<CreateTicketTierRequest> tiers) {
-        // Validate event exists
         if (!eventRepository.existsById(eventId)) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Event not found with id: " + eventId);
@@ -175,7 +203,7 @@ public class EventServiceImpl implements EventService {
                         .tierName(t.getTierName())
                         .price(t.getPrice())
                         .totalQuantity(t.getTotalQuantity())
-                        .availableQuantity(t.getTotalQuantity()) // initially all available
+                        .availableQuantity(t.getTotalQuantity())
                         .build())
                 .toList();
 
@@ -229,11 +257,20 @@ public class EventServiceImpl implements EventService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Event not found with id: " + id));
 
+        validatePublishStatusTransition(event.getPublishStatus(), request.getPublishStatus());
+        validatePublishSchedule(request.getPublishStatus(), request.getPublishAt());
+
         event.setTitle(request.getTitle());
         event.setDescription(request.getDescription());
         event.setLocation(request.getLocation());
         event.setEventDate(request.getEventDate());
         event.setEventStatus(request.getEventStatus());
+        event.setPublishAt(request.getPublishAt());
+        if (request.getPublishStatus() != null) {
+            event.setPublishStatus(request.getPublishStatus());
+        }
+        event.setCategory(request.getCategory());
+        event.setCurrency(request.getCurrency() != null ? request.getCurrency() : event.getCurrency());
         event.setFileId(request.getFileId());
 
         Event saved = eventRepository.save(event);
@@ -250,5 +287,27 @@ public class EventServiceImpl implements EventService {
                     HttpStatus.NOT_FOUND, "Event not found with id: " + id);
         }
         eventRepository.deleteById(id);
+    }
+
+    // ─── Validation ─────────────────────────────────────────────────────────
+
+    private void validatePublishSchedule(PublishStatus publishStatus, LocalDateTime publishAt) {
+        if (publishStatus == PublishStatus.SCHEDULED) {
+            if (publishAt == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "publishAt is required when publishStatus is SCHEDULED");
+            }
+            if (publishAt.isBefore(LocalDateTime.now())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "publishAt must be a future time");
+            }
+        }
+    }
+
+    private void validatePublishStatusTransition(PublishStatus current, PublishStatus next) {
+        if (current == PublishStatus.PUBLISHED && (next == PublishStatus.DRAFT || next == PublishStatus.SCHEDULED)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "PUBLISHED event cannot revert to DRAFT or SCHEDULED");
+        }
     }
 }

@@ -9,7 +9,14 @@ import BookingDetailPage from './pages/BookingDetailPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import AdminEventsPage from './pages/AdminEventsPage';
 import AdminUsersPage from './pages/AdminUsersPage';
+import DashboardPage from './pages/DashboardPage';
+import BookingAnalyticsPage from './pages/BookingAnalyticsPage';
+import RevenuePage from './pages/RevenuePage';
+import MonitoringPage from './pages/MonitoringPage';
+import AdminLayout from './components/AdminLayout';
 import ProfilePage from './pages/ProfilePage';
+import ChangePasswordPage from './pages/ChangePasswordPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { ToastProvider } from './contexts/ToastContext';
 
@@ -58,7 +65,7 @@ function AppShell() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const location = useLocation();
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/register' || location.pathname === '/verify-email';
 
   return (
     <div className="app min-h-screen bg-background">
@@ -68,20 +75,23 @@ function AppShell() {
             <Link to="/events" className="font-headline-md text-headline-md text-on-surface font-bold tracking-tighter">TicketFlow</Link>
             <div className="hidden md:flex items-center gap-lg">
               <Link to="/events" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.discovery')}</Link>
-              <Link to="/my-bookings" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.myBookings')}</Link>
-              {(user?.role === 'ADMIN' || user?.role === 'ORGANIZER') && (
-                <>
-                  <Link to="/admin/events" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.manageEvents')}</Link>
-                </>
+              {user?.role !== 'ORGANIZER' && user?.role !== 'ADMIN' && (
+                <Link to="/my-bookings" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.myBookings')}</Link>
+              )}
+              {user?.role === 'ORGANIZER' && (
+                <Link to="/admin/events" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.manageEvents')}</Link>
               )}
               {user?.role === 'ADMIN' && (
-                <Link to="/admin/users" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.manageUsers')}</Link>
+                <Link to="/admin/dashboard" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.dashboard')}</Link>
               )}
             </div>
             <div className="flex items-center gap-md">
               <Link to="/profile" className="flex items-center gap-sm text-on-surface-variant hover:text-primary transition-colors">
                 <span className="material-symbols-outlined text-[24px]">account_circle</span>
                 <span className="font-body-sm text-body-sm hidden sm:inline">{user?.username}</span>
+              </Link>
+              <Link to="/change-password" className="text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm">
+                <span className="material-symbols-outlined text-[20px] align-middle">lock</span>
               </Link>
               <button
                 onClick={logout}
@@ -98,6 +108,7 @@ function AppShell() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route
             path="/events"
             element={
@@ -125,9 +136,13 @@ function AppShell() {
           <Route
             path="/my-bookings"
             element={
-              <ProtectedRoute>
-                <MyBookingsPage />
-              </ProtectedRoute>
+              user?.role === 'ORGANIZER' ? (
+                <Navigate to="/admin/events" replace />
+              ) : (
+                <ProtectedRoute>
+                  <MyBookingsPage />
+                </ProtectedRoute>
+              )
             }
           />
           <Route
@@ -138,19 +153,27 @@ function AppShell() {
               </EventManagerRoute>
             }
           />
-          <Route
-            path="/admin/users"
-            element={
-              <AdminRoute>
-                <AdminUsersPage />
-              </AdminRoute>
-            }
-          />
+          <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="bookings" element={<BookingAnalyticsPage />} />
+            <Route path="revenue" element={<RevenuePage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="monitoring" element={<MonitoringPage />} />
+          </Route>
           <Route
             path="/profile"
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/change-password"
+            element={
+              <ProtectedRoute>
+                <ChangePasswordPage />
               </ProtectedRoute>
             }
           />

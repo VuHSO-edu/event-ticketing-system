@@ -1,0 +1,5 @@
+# Created at 2026-05-05T11:18:52.348
+Boot Manifest-JAR contains absolute paths in classpath 'D:\CODE\HOME\Microservice\event_ticketing_system\library\vuhso-common\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+

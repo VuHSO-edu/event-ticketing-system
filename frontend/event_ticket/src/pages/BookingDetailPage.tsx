@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { bookingService } from '../services/api';
 import type { BookingResponse } from '../types/api';
+import { formatCurrency } from '../utils/format';
 
 export default function BookingDetailPage() {
   const { t } = useTranslation();
@@ -85,7 +86,7 @@ export default function BookingDetailPage() {
         <div className="grid grid-cols-2 gap-md border-t border-surface-variant pt-md">
           <div>
             <p className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-xs">{t('bookings.totalAmount')}</p>
-            <p className="font-display-xl text-display-xl text-on-surface">${booking.totalAmount.toFixed(2)}</p>
+            <p className="font-display-xl text-display-xl text-on-surface">{formatCurrency(booking.totalAmount)}</p>
           </div>
           <div>
             <p className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-xs">{t('common.status')}</p>
@@ -119,7 +120,7 @@ export default function BookingDetailPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-body-sm text-body-sm text-on-surface-variant mb-base">Subtotal</p>
-                  <p className="font-headline-md text-headline-md text-primary">${item.subtotal.toFixed(2)}</p>
+                  <p className="font-headline-md text-headline-md text-primary">{formatCurrency(item.subtotal)}</p>
                 </div>
               </div>
             </div>

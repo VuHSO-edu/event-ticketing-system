@@ -34,6 +34,10 @@ public final class EventSpecification {
                 predicates.add(cb.equal(root.get("eventStatus"), request.getStatus()));
             }
 
+            if (request.getCategory() != null && !request.getCategory().isBlank()) {
+                predicates.add(cb.equal(root.get("category"), request.getCategory()));
+            }
+
             if (request.getDateFrom() != null) {
                 predicates.add(cb.greaterThanOrEqualTo(
                         root.get("eventDate"), request.getDateFrom()));
@@ -71,6 +75,10 @@ public final class EventSpecification {
 
             if (request.getStatus() != null && !request.getStatus().isBlank()) {
                 predicates.add(cb.equal(root.get("eventStatus"), request.getStatus()));
+            }
+
+            if (request.getCategory() != null && !request.getCategory().isBlank()) {
+                predicates.add(cb.equal(root.get("category"), request.getCategory()));
             }
 
             if (request.getDateFrom() != null) {

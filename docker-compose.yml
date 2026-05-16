@@ -126,6 +126,44 @@ services:
       timeout: 3s
       retries: 5
 
+  # ==================== NOTIFICATION SERVICE (EMAIL) ====================
+  notification_service:
+    build:
+      context: ./notification_service
+      dockerfile: Dockerfile
+    container_name: ets_notification
+    depends_on:
+      database_server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - ./notification_service/.env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database_server:5432/${POSTGRESQL_DATABASE:-ets}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRESQL_USER:-admin}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRESQL_PASSWORD:-admin123}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka_service:8761/eureka/
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-true}
+      MAIL_FROM: ${MAIL_FROM:-nv.vuhso@gmail.com}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:5173}
+      GATEWAY_URL: ${GATEWAY_URL:-http://localhost:8888}
+    ports:
+      - "8085:8085"
+    restart: unless-stopped
+    networks:
+      - ets_network
+
   # ==================== KAFKA UI (OPTIONAL) ====================
   kafka-ui:
     image: provectuslabs/kafka-ui:latest

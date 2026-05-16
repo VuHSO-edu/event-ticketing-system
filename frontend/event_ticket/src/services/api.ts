@@ -50,6 +50,12 @@ export const authService = {
 
   register: (data: { username: string; password: string; email: string; role: string }) =>
     userApi.post<BaseResponse<AuthResponse>>('/auth/register', data),
+
+  verifyEmail: (data: { email: string; otp: string }) =>
+    userApi.post<BaseResponse<void>>('/auth/verify-email', data),
+
+  changePassword: (data: { oldPassword: string; newPassword: string }) =>
+    userApi.put<BaseResponse<void>>('/auth/change-password', data),
 };
 
 export const fileService = {
@@ -79,6 +85,28 @@ export const fileService = {
   },
 };
 
+export const dashboardService = {
+  getEventOverview: () =>
+    eventApi.get<BaseResponse<{
+      totalEvents: number; publishedEvents: number; scheduledEvents: number;
+      draftEvents: number; cancelledEvents: number;
+      eventsByCategory: Record<string, number>; eventsByCurrency: Record<string, number>;
+    }>>('/admin/dashboard/overview'),
+
+  getBookingOverview: () =>
+    bookingApi.get<BaseResponse<{
+      totalBookings: number; paidBookings: number; pendingBookings: number;
+      cancelledBookings: number; expiredBookings: number; totalRevenue: number;
+      bookingsByDay: Record<string, number>; topBookedEvents: Record<string, number>;
+    }>>('/admin/dashboard/overview'),
+
+  getRevenueStats: () =>
+    bookingApi.get<BaseResponse<{
+      totalRevenue: number; revenueByDay: Record<string, number>;
+      revenueByEvent: Record<string, number>;
+    }>>('/admin/dashboard/revenue'),
+};
+
 export const eventService = {
   getEvents: (params?: { location?: string; dateFrom?: string; dateTo?: string; page?: number; size?: number }) =>
     eventApi.get<BaseResponse<PagedResponse<EventResponse>>>('/events', { params }),
@@ -89,10 +117,10 @@ export const eventService = {
   getEventById: (id: number) =>
     eventApi.get<BaseResponse<EventDetailResponse>>(`/events/${id}`),
 
-  createEvent: (data: { title: string; description: string; location: string; eventDate: string; eventStatus: string; fileId?: number }) =>
+  createEvent: (data: Record<string, unknown>) =>
     eventApi.post<BaseResponse<EventResponse>>('/events', data),
 
-  updateEvent: (id: number, data: { title: string; description: string; location: string; eventDate: string; eventStatus: string; fileId?: number }) =>
+  updateEvent: (id: number, data: Record<string, unknown>) =>
     eventApi.put<BaseResponse<EventResponse>>(`/events/${id}`, data),
 
   deleteEvent: (id: number) =>

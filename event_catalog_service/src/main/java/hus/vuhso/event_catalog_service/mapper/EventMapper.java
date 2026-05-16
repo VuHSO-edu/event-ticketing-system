@@ -18,6 +18,10 @@ public class EventMapper {
                 .location(event.getLocation())
                 .eventDate(event.getEventDate())
                 .eventStatus(event.getEventStatus())
+                .publishAt(event.getPublishAt())
+                .publishStatus(event.getPublishStatus())
+                .category(event.getCategory())
+                .currency(event.getCurrency())
                 .fileId(event.getFileId())
                 .build();
     }
@@ -35,6 +39,10 @@ public class EventMapper {
                 .location(event.getLocation())
                 .eventDate(event.getEventDate())
                 .eventStatus(event.getEventStatus())
+                .publishAt(event.getPublishAt())
+                .publishStatus(event.getPublishStatus())
+                .category(event.getCategory())
+                .currency(event.getCurrency())
                 .fileId(event.getFileId())
                 .minPrice(minPrice)
                 .build();
@@ -48,6 +56,10 @@ public class EventMapper {
                 .location(event.getLocation())
                 .eventDate(event.getEventDate())
                 .eventStatus(event.getEventStatus())
+                .publishAt(event.getPublishAt())
+                .publishStatus(event.getPublishStatus())
+                .category(event.getCategory())
+                .currency(event.getCurrency())
                 .fileId(event.getFileId())
                 .ticketTiers(tiers.stream().map(EventMapper::mapToTierResponse).toList())
                 .build();

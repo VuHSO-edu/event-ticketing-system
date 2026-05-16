@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { authService } from '../services/api';
-import { useAuthStore } from '../stores/authStore';
 
 export default function RegisterPage() {
   const { t } = useTranslation();
@@ -13,7 +12,6 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const login = useAuthStore((state) => state.login);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,8 +21,7 @@ export default function RegisterPage() {
     try {
       const response = await authService.register({ username, password, email, role });
       if (response.data.success) {
-        login(response.data.data, 'jwt-token-placeholder');
-        navigate('/events');
+        navigate('/verify-email', { state: { email } });
       } else {
         setError(response.data.message || t('messages.registerFailed'));
       }

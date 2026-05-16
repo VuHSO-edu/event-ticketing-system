@@ -1,6 +1,7 @@
 package hus.vuhso.event_catalog_service.entity;
 
 import hus.vuhso.event_catalog_service.entity.role.EventStatus;
+import hus.vuhso.event_catalog_service.entity.role.PublishStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -37,6 +38,21 @@ public class Event {
     @Column(name = "event_status", nullable = false)
     @Enumerated(EnumType.STRING)
     private EventStatus eventStatus;
+
+    @Column(name = "publish_at")
+    private LocalDateTime publishAt;
+
+    @Column(name = "publish_status", length = 20, columnDefinition = "VARCHAR(20) DEFAULT 'PUBLISHED'")
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private PublishStatus publishStatus = PublishStatus.PUBLISHED;
+
+    @Column(name = "category", length = 100, columnDefinition = "VARCHAR(100) DEFAULT NULL")
+    private String category;
+
+    @Column(name = "currency", length = 10, columnDefinition = "VARCHAR(10) DEFAULT 'USD'")
+    @Builder.Default
+    private String currency = "USD";
 
     @Column(name = "file_id")
     private Long fileId;

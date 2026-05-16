@@ -25,7 +25,12 @@
     "myBookings": "My Bookings",
     "manageEvents": "Manage Events",
     "manageUsers": "Manage Users",
-    "profile": "Profile"
+    "dashboard": "Dashboard",
+    "bookingAnalytics": "Booking Analytics",
+    "revenue": "Revenue",
+    "monitoring": "Monitoring",
+    "profile": "Profile",
+    "changePassword": "Change Password"
   },
   "auth": {
     "loginTitle": "Sign in to manage your events",
@@ -41,7 +46,21 @@
     "registerHere": "Register here",
     "loginHere": "Log in here",
     "forgotPassword": "Forgot password?",
-    "orContinueWith": "Or continue with"
+    "orContinueWith": "Or continue with",
+    "changePassword": "Change Password",
+    "changePasswordTitle": "Update your account password",
+    "oldPassword": "Current Password",
+    "newPassword": "New Password",
+    "changePasswordBtn": "Update Password",
+    "changePasswordSuccess": "Password changed successfully",
+    "changePasswordFailed": "Failed to change password",
+    "verifyEmail": "Verify Email",
+    "verifyEmailTitle": "Enter the verification code sent to your email",
+    "verificationCode": "Verification Code",
+    "verifyBtn": "Verify",
+    "verifySuccess": "Email verified successfully",
+    "verifyFailed": "Verification failed. Please check your code.",
+    "emailNotVerified": "Email not verified. Please check your email for the verification code."
   },
   "events": {
     "title": "Upcoming Events",
@@ -75,7 +94,32 @@
       "published": "Published",
       "cancelled": "Cancelled",
       "completed": "Completed"
-    }
+    },
+    "publishStatus": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "published": "Published"
+    },
+    "publishAt": "Publish Time",
+    "category": "Category",
+    "noCategory": "None",
+    "categoryList": {
+      "music": "Music",
+      "technology": "Technology",
+      "education": "Education",
+      "gaming": "Gaming",
+      "sports": "Sports",
+      "business": "Business",
+      "arts": "Arts",
+      "food": "Food",
+      "health": "Health",
+      "other": "Other"
+    },
+    "currency": "Currency",
+    "minPrice": "Min Price",
+    "publishNow": "Publish Now",
+    "schedulePublish": "Schedule Publish",
+    "scheduleHint": "The event will be automatically published at the selected time."
   },
   "bookings": {
     "title": "My Bookings",
@@ -127,7 +171,11 @@
     "eventStatus": "Status",
     "searchPlaceholder": "Search...",
     "selectStatus": "Select Status",
-    "allStatuses": "All Statuses"
+    "allStatuses": "All Statuses",
+    "publishStatus": "Publish Status",
+    "publishAt": "Publish Time",
+    "category": "Category",
+    "currency": "Currency"
   },
   "messages": {
     "loginSuccess": "Login successful",
@@ -148,5 +196,29 @@
     "deleteUserSuccess": "User deleted successfully",
     "deleteUserFailed": "Failed to delete user",
     "confirmDelete": "Are you sure you want to delete this item?"
+  },
+  "dashboard": {
+    "title": "System Overview",
+    "subtitle": "Monitor all activities of the Event Ticketing system",
+    "totalEvents": "Total Events",
+    "publishedEvents": "Published Events",
+    "scheduledEvents": "Scheduled Events",
+    "cancelledEvents": "Cancelled Events",
+    "totalBookings": "Total Bookings",
+    "paidBookings": "Paid Bookings",
+    "pendingBookings": "Pending Bookings",
+    "expiredBookings": "Expired Bookings",
+    "totalRevenue": "Total Revenue",
+    "bookings": "bookings",
+    "eventsByCategory": "Events by Category",
+    "topBookedEvents": "Top Booked Events",
+    "bookingAnalytics": "Booking Analytics",
+    "bookingAnalyticsSubtitle": "Analyze booking trends and success rates",
+    "bookingStatus": "Booking Status",
+    "dailyBookings": "Daily Bookings",
+    "revenue": "Revenue",
+    "revenueSubtitle": "Track revenue over time and by event",
+    "revenueTrend": "Revenue Trend",
+    "revenueByEvent": "Revenue by Event"
   }
 }

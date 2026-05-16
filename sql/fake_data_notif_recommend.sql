@@ -277,7 +277,6 @@ INSERT INTO notification_log (idempotency_key, user_id, event_id, event_title, r
 -- ============================================
 -- 1. Tạo event mới (id=21) -> System gửi notification tới TẤT CẢ users
 --    Kiểm tra: notification_log có bản ghi mới cho từng user
---    Xem email ở MailDev: http://localhost:1080
 --
 -- 2. Gọi qua REST API: POST /api/v1/events (tạo event)
 --    -> RecommendationConsumer.onNewEvent() -> NotificationTriggerService

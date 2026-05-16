@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -100,6 +101,37 @@ public class EmailSenderService {
             notificationLogRepository.save(failEntry);
 
             throw new RuntimeException("Email sending failed", e);
+        }
+    }
+
+    public boolean sendSimpleEmail(String to, String subject, String text) {
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            helper.setFrom(mailFrom);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(text, false);
+
+            mailSender.send(mimeMessage);
+
+            log.info("Simple email sent: to={}, subject={}", to, subject);
+
+            NotificationLog logEntry = NotificationLog.builder()
+                    .idempotencyKey("simple:" + UUID.randomUUID())
+                    .userId(0L)
+                    .eventId(0L)
+                    .eventTitle(subject)
+                    .recipientEmail(to)
+                    .sentAt(LocalDateTime.now())
+                    .status("SENT")
+                    .build();
+            notificationLogRepository.save(logEntry);
+
+            return true;
+        } catch (MessagingException e) {
+            log.error("Failed to send simple email to {}: {}", to, e.getMessage());
+            return false;
         }
     }
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { bookingService } from '../services/api';
 import type { BookingSummaryResponse } from '../types/api';
+import { formatCurrency } from '../utils/format';
 
 export default function MyBookingsPage() {
   const { t } = useTranslation();
@@ -157,7 +158,7 @@ export default function MyBookingsPage() {
                       {new Date(booking.createdAt).toLocaleDateString()}
                     </td>
                     <td className="py-4 px-6 font-medium text-white">
-                      ${booking.totalAmount.toFixed(2)}
+                      {formatCurrency(booking.totalAmount)}
                     </td>
                     <td className="py-4 px-6">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${

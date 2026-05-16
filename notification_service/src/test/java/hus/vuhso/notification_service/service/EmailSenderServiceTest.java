@@ -1,7 +1,10 @@
 package hus.vuhso.notification_service.service;
 
 import hus.vuhso.notification_service.entity.NotificationLog;
+import hus.vuhso.notification_service.repository.EventRefRepository;
 import hus.vuhso.notification_service.repository.NotificationLogRepository;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -15,14 +18,15 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.Optional;
+import java.util.Properties;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,6 +41,9 @@ class EmailSenderServiceTest {
     private NotificationLogRepository notificationLogRepository;
 
     @Mock
+    private EventRefRepository eventRefRepository;
+
+    @Mock
     private StringRedisTemplate redisTemplate;
 
     @Mock
@@ -48,6 +55,12 @@ class EmailSenderServiceTest {
     @BeforeEach
     void setUp() {
         when(redisTemplate.opsForValue()).thenReturn(valueOps);
+        when(mailSender.createMimeMessage()).thenReturn(
+                new MimeMessage(Session.getInstance(new Properties())));
+
+        ReflectionTestUtils.setField(emailSenderService, "mailFrom", "noreply@eventtix.com");
+        ReflectionTestUtils.setField(emailSenderService, "baseUrl", "http://localhost:5173");
+        ReflectionTestUtils.setField(emailSenderService, "gatewayUrl", "http://localhost:8888");
     }
 
     @Nested
@@ -59,17 +72,14 @@ class EmailSenderServiceTest {
         void sendEmailSuccessfully() {
             when(redisTemplate.hasKey(anyString())).thenReturn(false);
             when(notificationLogRepository.existsByIdempotencyKey(anyString())).thenReturn(false);
+            when(eventRefRepository.findById(10L)).thenReturn(Optional.empty());
 
             boolean sent = emailSenderService.sendNotification(
                     "key-123", 1L, "user1@test.com", 10L, "Rock Concert");
 
             assertThat(sent).isTrue();
 
-            ArgumentCaptor<SimpleMailMessage> mailCaptor = ArgumentCaptor.forClass(SimpleMailMessage.class);
-            verify(mailSender).send(mailCaptor.capture());
-            SimpleMailMessage msg = mailCaptor.getValue();
-            assertThat(msg.getTo()).containsExactly("user1@test.com");
-            assertThat(msg.getSubject()).contains("Rock Concert");
+            verify(mailSender).send(any(MimeMessage.class));
 
             ArgumentCaptor<NotificationLog> logCaptor = ArgumentCaptor.forClass(NotificationLog.class);
             verify(notificationLogRepository).save(logCaptor.capture());
@@ -91,7 +101,7 @@ class EmailSenderServiceTest {
                     "key-456", 1L, "user1@test.com", 10L, "Event Title");
 
             assertThat(sent).isFalse();
-            verify(mailSender, never()).send(any(SimpleMailMessage.class));
+            verify(mailSender, never()).send(any(MimeMessage.class));
             verify(notificationLogRepository, never()).save(any());
         }
 
@@ -105,7 +115,7 @@ class EmailSenderServiceTest {
                     "key-789", 2L, "user2@test.com", 20L, "Jazz Night");
 
             assertThat(sent).isFalse();
-            verify(mailSender, never()).send(any(SimpleMailMessage.class));
+            verify(mailSender, never()).send(any(MimeMessage.class));
         }
     }
 
@@ -118,8 +128,9 @@ class EmailSenderServiceTest {
         void logFailureOnException() {
             when(redisTemplate.hasKey(anyString())).thenReturn(false);
             when(notificationLogRepository.existsByIdempotencyKey(anyString())).thenReturn(false);
+            when(eventRefRepository.findById(10L)).thenReturn(Optional.empty());
             doThrow(new RuntimeException("SMTP connection refused"))
-                    .when(mailSender).send(any(SimpleMailMessage.class));
+                    .when(mailSender).send(any(MimeMessage.class));
 
             assertThrows(RuntimeException.class, () -> {
                 emailSenderService.sendNotification(

@@ -39,13 +39,13 @@ public class RouteConfig {
                         .path("/user/v1/files/**")
                         .uri(userServiceUrl))
                 .route("event_service", r -> r
-                        .path("/event/v1/events/**")
+                        .path("/event/v1/events/**", "/event/v1/admin/**")
                         .uri(eventServiceUrl))
                 .route("event_files", r -> r
                         .path("/event/v1/files/**")
                         .uri(eventServiceUrl))
                 .route("booking_service", r -> r
-                        .path("/booking/v1/bookings/**", "/booking/v1/payments/**")
+                        .path("/booking/v1/bookings/**", "/booking/v1/payments/**", "/booking/v1/admin/**")
                         .uri(bookingServiceUrl))
                 .build();
     }

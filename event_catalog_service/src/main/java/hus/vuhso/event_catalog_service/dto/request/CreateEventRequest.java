@@ -1,6 +1,7 @@
 package hus.vuhso.event_catalog_service.dto.request;
 
 import hus.vuhso.event_catalog_service.entity.role.EventStatus;
+import hus.vuhso.event_catalog_service.entity.role.PublishStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -24,6 +25,14 @@ public class CreateEventRequest {
 
     @NotNull(message = "Event status is required")
     private EventStatus eventStatus;
+
+    private LocalDateTime publishAt;
+
+    private PublishStatus publishStatus;
+
+    private String category;
+
+    private String currency;
 
     private Long fileId;
 }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { eventService, bookingService, fileService } from '../services/api';
 import { showToast } from '../contexts/ToastContext';
 import type { EventDetailResponse } from '../types/api';
+import { formatCurrency, getCategoryIcon } from '../utils/format';
 
 export default function EventDetailPage() {
   const { t } = useTranslation();
@@ -111,10 +112,16 @@ export default function EventDetailPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent"></div>
           <div className="absolute bottom-lg left-lg right-lg">
             <span className="inline-flex items-center gap-base px-sm py-xs bg-primary-container/20 text-primary-fixed border border-primary-container/30 rounded-full font-label-sm text-label-sm mb-sm backdrop-blur-sm">
-              <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>music_note</span>
+              <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>{getCategoryIcon(event.category)}</span>
               {t(`events.eventStatus.${event.eventStatus.toLowerCase()}`)}
             </span>
             <h1 className="font-display-xl text-display-xl text-on-surface mb-xs">{event.title}</h1>
+            {event.category && (
+              <span className="inline-flex items-center gap-base px-sm py-xs bg-secondary-container/30 text-secondary-fixed border border-secondary-container/40 rounded-full font-label-sm text-label-sm mb-sm backdrop-blur-sm ml-sm">
+                <span className="material-symbols-outlined text-[14px]">{getCategoryIcon(event.category)}</span>
+                {t(`events.categoryList.${event.category.toLowerCase()}`)}
+              </span>
+            )}
             <p className="font-body-lg text-body-lg text-on-surface-variant flex items-center gap-xs">
               <span className="material-symbols-outlined text-[18px]">calendar_month</span>
               {new Date(event.eventDate).toLocaleDateString()} • {new Date(event.eventDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -191,7 +198,7 @@ export default function EventDetailPage() {
                         <p className="font-body-sm text-body-sm text-on-surface-variant">{t('events.generalAccess')}</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-headline-md text-headline-md text-primary">${tier.price}</p>
+                        <p className="font-headline-md text-headline-md text-primary">{formatCurrency(tier.price, event.currency)}</p>
                         {isSoldOut && (
                           <span className="inline-block px-2 py-1 bg-error-container/20 text-error rounded-sm font-label-sm text-label-sm mt-1">
                             {t('events.soldOut')}
@@ -227,7 +234,7 @@ export default function EventDetailPage() {
             <div className="mt-lg pt-md border-t border-surface-container-highest">
               <div className="flex justify-between items-center mb-md">
                 <span className="font-body-md text-body-md text-on-surface-variant">{t('events.total', { count: totalTickets })}</span>
-                <span className="font-headline-md text-headline-md text-on-surface">${totalPrice.toFixed(2)}</span>
+                <span className="font-headline-md text-headline-md text-on-surface">{formatCurrency(totalPrice, event.currency)}</span>
               </div>
               <button
                 onClick={handleBookTickets}

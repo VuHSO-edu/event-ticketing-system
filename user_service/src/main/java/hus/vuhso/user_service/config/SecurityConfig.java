@@ -37,6 +37,7 @@ public class SecurityConfig {
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/user/v1/auth/change-password").authenticated()
                 .requestMatchers("/user/v1/auth/**").permitAll()
                 .requestMatchers("/user/v1/files/**").permitAll()
                 .requestMatchers("/user/v1/admin/**").hasRole("ADMIN")

@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eventService, fileService } from '../services/api';
-import { EventStatus } from '../types/api';
+import { EventStatus, PublishStatus } from '../types/api';
 import type { EventResponse } from '../types/api';
 import AddressInput from '../components/AddressInput';
 import { showToast } from '../contexts/ToastContext';
@@ -11,7 +11,9 @@ interface CreateEventForm {
   description: string;
   location: string;
   eventDate: string;
-  eventStatus: EventStatus;
+  publishAt: string;
+  category: string;
+  currency: string;
   fileId: number | null;
 }
 
@@ -39,10 +41,13 @@ export default function AdminEventsPage() {
     description: '',
     location: '',
     eventDate: '',
-    eventStatus: EventStatus.DRAFT,
+    publishAt: '',
+    category: '',
+    currency: 'USD',
     fileId: null,
   });
   const [saving, setSaving] = useState(false);
+  const [isScheduling, setIsScheduling] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imagePreview, setImagePreview] = useState<ImagePreviewState>({ localUrl: null, file: null });
   const [tiers, setTiers] = useState<TierForm[]>([]);
@@ -93,8 +98,14 @@ export default function AdminEventsPage() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (publishNow: boolean) => {
+    const isScheduled = !publishNow;
+
+    if (isScheduled && !form.publishAt) {
+      setIsScheduling(true);
+      return;
+    }
+
     setSaving(true);
     try {
       let finalFileId: number | undefined = form.fileId || undefined;
@@ -108,14 +119,26 @@ export default function AdminEventsPage() {
         setUploadingImage(false);
       }
 
-      const payload = {
+      const payload: Record<string, unknown> = {
         title: form.title,
         description: form.description,
         location: form.location,
         eventDate: new Date(form.eventDate).toISOString(),
-        eventStatus: form.eventStatus,
+        eventStatus: publishNow ? EventStatus.PUBLISHED : EventStatus.DRAFT,
         fileId: finalFileId,
       };
+      if (isScheduled) {
+        payload.publishAt = new Date(form.publishAt).toISOString();
+        payload.publishStatus = PublishStatus.SCHEDULED;
+      } else {
+        payload.publishStatus = PublishStatus.PUBLISHED;
+      }
+      if (form.category) {
+        payload.category = form.category;
+      }
+      if (form.currency) {
+        payload.currency = form.currency;
+      }
 
       let eventId = editingEvent?.id;
       if (editingEvent) {
@@ -144,9 +167,10 @@ export default function AdminEventsPage() {
 
       handleRemoveImage();
       setTiers([]);
+      setIsScheduling(false);
       setShowModal(false);
       setEditingEvent(null);
-      setForm({ title: '', description: '', location: '', eventDate: '', eventStatus: EventStatus.DRAFT, fileId: null });
+      setForm({ title: '', description: '', location: '', eventDate: '', publishAt: '', category: '', currency: 'USD', fileId: null });
       loadEvents();
     } catch (err) {
       console.error('[AdminEventsPage] Error:', err);
@@ -186,7 +210,8 @@ const openCreateModal = () => {
       URL.revokeObjectURL(imagePreview.localUrl);
     }
     setImagePreview({ localUrl: null, file: null });
-    setForm({ title: '', description: '', location: '', eventDate: '', eventStatus: EventStatus.DRAFT, fileId: null });
+    setIsScheduling(false);
+    setForm({ title: '', description: '', location: '', eventDate: '', eventStatus: EventStatus.DRAFT, publishAt: '', publishStatus: PublishStatus.PUBLISHED, category: '', currency: 'USD', fileId: null });
     setTiers([]);
     setShowModal(true);
   };
@@ -202,7 +227,9 @@ const openCreateModal = () => {
       description: event.description,
       location: event.location,
       eventDate: event.eventDate.slice(0, 16),
-      eventStatus: event.eventStatus,
+      publishAt: event.publishAt ? event.publishAt.slice(0, 16) : '',
+      category: event.category || '',
+      currency: event.currency || 'USD',
       fileId: event.fileId || null,
     });
     setTiers([]);
@@ -333,7 +360,7 @@ const openCreateModal = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-lg space-y-lg">
+            <form onSubmit={(e) => e.preventDefault()} className="p-lg space-y-lg">
               <div className="space-y-xs">
                 <label className="block font-label-sm text-on-surface">{t('form.title')}</label>
                 <input
@@ -378,18 +405,58 @@ const openCreateModal = () => {
               </div>
 
               <div className="space-y-xs">
-                <label className="block font-label-sm text-on-surface">{t('form.eventStatus')}</label>
+                <label className="block font-label-sm text-on-surface">{t('form.category')}</label>
                 <select
-                  value={form.eventStatus}
-                  onChange={(e) => setForm({ ...form, eventStatus: e.target.value as EventStatus })}
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="w-full bg-surface border border-surface-variant rounded-lg px-sm py-sm font-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors"
                 >
-                  <option value={EventStatus.DRAFT}>{t('events.eventStatus.draft')}</option>
-                  <option value={EventStatus.PUBLISHED}>{t('events.eventStatus.published')}</option>
-                  <option value={EventStatus.CANCELLED}>{t('events.eventStatus.cancelled')}</option>
-                  <option value={EventStatus.COMPLETED}>{t('events.eventStatus.completed')}</option>
+                  <option value="">-- {t('events.noCategory')} --</option>
+                  <option value="Music">{t('events.categoryList.music')}</option>
+                  <option value="Technology">{t('events.categoryList.technology')}</option>
+                  <option value="Education">{t('events.categoryList.education')}</option>
+                  <option value="Gaming">{t('events.categoryList.gaming')}</option>
+                  <option value="Sports">{t('events.categoryList.sports')}</option>
+                  <option value="Business">{t('events.categoryList.business')}</option>
+                  <option value="Arts">{t('events.categoryList.arts')}</option>
+                  <option value="Food">{t('events.categoryList.food')}</option>
+                  <option value="Health">{t('events.categoryList.health')}</option>
+                  <option value="Other">{t('events.categoryList.other')}</option>
                 </select>
               </div>
+
+              <div className="space-y-xs">
+                <label className="block font-label-sm text-on-surface">{t('form.currency')}</label>
+                <select
+                  value={form.currency}
+                  onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                  className="w-full bg-surface border border-surface-variant rounded-lg px-sm py-sm font-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors"
+                >
+                  <option value="USD">USD ($)</option>
+                  <option value="VND">VND (₫)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="JPY">JPY (¥)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="AUD">AUD (A$)</option>
+                  <option value="CAD">CAD (C$)</option>
+                  <option value="SGD">SGD (S$)</option>
+                  <option value="KRW">KRW (₩)</option>
+                </select>
+              </div>
+
+              {isScheduling && (
+                <div className="space-y-xs border border-amber-500/30 rounded-lg p-md bg-amber-500/5">
+                  <label className="block font-label-sm text-amber-400">{t('form.publishAt')}</label>
+                  <input
+                    type="datetime-local"
+                    value={form.publishAt}
+                    onChange={(e) => setForm({ ...form, publishAt: e.target.value })}
+                    required
+                    className="w-full bg-surface border border-surface-variant rounded-lg px-sm py-sm font-body-sm text-on-surface focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none transition-colors"
+                  />
+                  <p className="font-body-sm text-amber-400/70">{t('events.scheduleHint')}</p>
+                </div>
+              )}
 
               <div className="space-y-sm">
                 <div className="flex items-center justify-between">
@@ -511,15 +578,24 @@ const openCreateModal = () => {
 
               <div className="flex gap-md pt-md">
                 <button
-                  type="submit"
+                  type="button"
                   disabled={saving}
-                  className="flex-1 bg-primary-container hover:bg-primary-container/90 text-on-primary-container font-label-md py-sm rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  onClick={() => handleSubmit(true)}
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-label-md py-sm rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  {saving ? t('common.loading') : t('common.save')}
+                  {saving ? t('common.loading') : t('events.publishNow')}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
+                  disabled={saving}
+                  onClick={() => handleSubmit(false)}
+                  className="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-label-md py-sm rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {saving ? t('common.loading') : t('events.schedulePublish')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setShowModal(false); setIsScheduling(false); }}
                   className="flex-1 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md py-sm rounded-lg transition-colors border border-surface-variant"
                 >
                   {t('common.cancel')}

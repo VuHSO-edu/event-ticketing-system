@@ -1,39 +1,32 @@
 package hus.vuhso.notification_service.controller;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Properties;
-
 @RestController
 @RequestMapping("/api/test")
+@RequiredArgsConstructor
 public class TestEmailController {
+
+    private final JavaMailSender mailSender;
+
+    @Value("${app.mail.from:nv.vuhso@gmail.com}")
+    private String mailFrom;
 
     @PostMapping("/send-email")
     public ResponseEntity<String> sendTestEmail(
             @RequestParam(defaultValue = "nv.vuhso@gmail.com") String to) {
 
-        JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
-        mailSender.setHost("smtp.gmail.com");
-        mailSender.setPort(587);
-        mailSender.setUsername("nv.vuhso@gmail.com");
-        mailSender.setPassword(System.getenv().getOrDefault("GMAIL_APP_PASSWORD", ""));
-
-        Properties props = mailSender.getJavaMailProperties();
-        props.put("mail.transport.protocol", "smtp");
-        props.put("mail.smtp.auth", "true");
-        props.put("mail.smtp.starttls.enable", "true");
-        props.put("mail.smtp.starttls.required", "true");
-        props.put("mail.debug", "true");
-
         try {
             SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom("nv.vuhso@gmail.com");
+            message.setFrom(mailFrom);
             message.setTo(to);
             message.setSubject("[EventTix] Test Email - Notification Service");
             message.setText("""

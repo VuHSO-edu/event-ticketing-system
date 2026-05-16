@@ -25,7 +25,12 @@
     "myBookings": "Đặt vé của tôi",
     "manageEvents": "Quản lý sự kiện",
     "manageUsers": "Quản lý người dùng",
-    "profile": "Hồ sơ"
+    "dashboard": "Tổng quan",
+    "bookingAnalytics": "Thống kê đặt vé",
+    "revenue": "Doanh thu",
+    "monitoring": "Giám sát",
+    "profile": "Hồ sơ",
+    "changePassword": "Đổi mật khẩu"
   },
   "auth": {
     "loginTitle": "Đăng nhập để quản lý sự kiện của bạn",
@@ -41,7 +46,21 @@
     "registerHere": "Đăng ký tại đây",
     "loginHere": "Đăng nhập tại đây",
     "forgotPassword": "Quên mật khẩu?",
-    "orContinueWith": "Hoặc tiếp tục với"
+    "orContinueWith": "Hoặc tiếp tục với",
+    "changePassword": "Đổi mật khẩu",
+    "changePasswordTitle": "Cập nhật mật khẩu tài khoản",
+    "oldPassword": "Mật khẩu hiện tại",
+    "newPassword": "Mật khẩu mới",
+    "changePasswordBtn": "Cập nhật mật khẩu",
+    "changePasswordSuccess": "Đổi mật khẩu thành công",
+    "changePasswordFailed": "Đổi mật khẩu thất bại",
+    "verifyEmail": "Xác thực Email",
+    "verifyEmailTitle": "Nhập mã xác thực được gửi đến email của bạn",
+    "verificationCode": "Mã xác thực",
+    "verifyBtn": "Xác thực",
+    "verifySuccess": "Xác thực email thành công",
+    "verifyFailed": "Xác thực thất bại. Vui lòng kiểm tra lại mã.",
+    "emailNotVerified": "Email chưa được xác thực. Vui lòng kiểm tra email để lấy mã xác thực."
   },
   "events": {
     "title": "Sự kiện sắp tới",
@@ -75,7 +94,32 @@
       "published": "Đã đăng",
       "cancelled": "Đã hủy",
       "completed": "Hoàn thành"
-    }
+    },
+    "publishStatus": {
+      "draft": "Bản nháp",
+      "scheduled": "Hẹn giờ",
+      "published": "Đã đăng"
+    },
+    "publishAt": "Thời gian đăng",
+    "category": "Thể loại",
+    "noCategory": "Không chọn",
+    "categoryList": {
+      "music": "Âm nhạc",
+      "technology": "Công nghệ",
+      "education": "Giáo dục",
+      "gaming": "Game",
+      "sports": "Thể thao",
+      "business": "Kinh doanh",
+      "arts": "Nghệ thuật",
+      "food": "Ẩm thực",
+      "health": "Sức khỏe",
+      "other": "Khác"
+    },
+    "currency": "Tiền tệ",
+    "minPrice": "Giá thấp nhất",
+    "publishNow": "Đăng ngay",
+    "schedulePublish": "Đặt lịch đăng",
+    "scheduleHint": "Sự kiện sẽ tự động được đăng vào thời gian đã chọn."
   },
   "bookings": {
     "title": "Đặt vé của tôi",
@@ -127,7 +171,11 @@
     "eventStatus": "Trạng thái",
     "searchPlaceholder": "Tìm kiếm...",
     "selectStatus": "Chọn trạng thái",
-    "allStatuses": "Tất cả trạng thái"
+    "allStatuses": "Tất cả trạng thái",
+    "publishStatus": "Trạng thái đăng",
+    "publishAt": "Thời gian đăng",
+    "category": "Thể loại",
+    "currency": "Tiền tệ"
   },
   "messages": {
     "loginSuccess": "Đăng nhập thành công",
@@ -148,5 +196,29 @@
     "deleteUserSuccess": "Xóa người dùng thành công",
     "deleteUserFailed": "Không thể xóa người dùng",
     "confirmDelete": "Bạn có chắc chắn muốn xóa mục này không?"
+  },
+  "dashboard": {
+    "title": "Tổng quan hệ thống",
+    "subtitle": "Theo dõi toàn bộ hoạt động của hệ thống Event Ticketing",
+    "totalEvents": "Tổng số sự kiện",
+    "publishedEvents": "Sự kiện đã đăng",
+    "scheduledEvents": "Sự kiện hẹn giờ",
+    "cancelledEvents": "Sự kiện đã hủy",
+    "totalBookings": "Tổng số đặt vé",
+    "paidBookings": "Đặt vé thành công",
+    "pendingBookings": "Đặt vé đang chờ",
+    "expiredBookings": "Đặt vé hết hạn",
+    "totalRevenue": "Tổng doanh thu",
+    "bookings": "lượt đặt",
+    "eventsByCategory": "Sự kiện theo thể loại",
+    "topBookedEvents": "Sự kiện được đặt nhiều nhất",
+    "bookingAnalytics": "Thống kê đặt vé",
+    "bookingAnalyticsSubtitle": "Phân tích xu hướng đặt vé và tỉ lệ thành công",
+    "bookingStatus": "Trạng thái đặt vé",
+    "dailyBookings": "Lượt đặt vé theo ngày",
+    "revenue": "Doanh thu",
+    "revenueSubtitle": "Theo dõi doanh thu theo thời gian và sự kiện",
+    "revenueTrend": "Xu hướng doanh thu",
+    "revenueByEvent": "Doanh thu theo sự kiện"
   }
 }

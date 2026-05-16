@@ -43,6 +43,10 @@ export interface EventResponse {
   location: string;
   eventDate: string;
   eventStatus: EventStatus;
+  publishAt?: string;
+  publishStatus?: PublishStatus;
+  category?: string;
+  currency?: string;
   fileId?: number;
   minPrice?: number;
 }
@@ -66,12 +70,22 @@ export enum EventStatus {
   COMPLETED = 'COMPLETED'
 }
 
+export enum PublishStatus {
+  DRAFT = 'DRAFT',
+  SCHEDULED = 'SCHEDULED',
+  PUBLISHED = 'PUBLISHED'
+}
+
 export interface CreateEventRequest {
   title: string;
   description: string;
   location: string;
   eventDate: string;
-  status: EventStatus;
+  eventStatus: EventStatus;
+  publishAt?: string;
+  publishStatus?: PublishStatus;
+  category?: string;
+  currency?: string;
 }
 
 export interface CreateTicketTierRequest {
