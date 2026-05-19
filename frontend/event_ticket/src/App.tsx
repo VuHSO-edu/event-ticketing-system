@@ -14,6 +14,10 @@ import BookingAnalyticsPage from './pages/BookingAnalyticsPage';
 import RevenuePage from './pages/RevenuePage';
 import MonitoringPage from './pages/MonitoringPage';
 import AdminLayout from './components/AdminLayout';
+import OrganizerLayout from './components/OrganizerLayout';
+import OrganizerDashboardPage from './pages/OrganizerDashboardPage';
+import OrganizerAttendeesPage from './pages/OrganizerAttendeesPage';
+import OrganizerStatisticsPage from './pages/OrganizerStatisticsPage';
 import ProfilePage from './pages/ProfilePage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
@@ -60,6 +64,21 @@ function EventManagerRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function OrganizerRoute({ children }: { children: React.ReactNode }) {
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (user?.role !== 'ORGANIZER') {
+    return <Navigate to="/events" replace />;
+  }
+
+  return <>{children}</>;
+}
+
 function AppShell() {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
@@ -79,7 +98,7 @@ function AppShell() {
                 <Link to="/my-bookings" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.myBookings')}</Link>
               )}
               {user?.role === 'ORGANIZER' && (
-                <Link to="/admin/events" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.manageEvents')}</Link>
+                <Link to="/organizer/dashboard" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.dashboard')}</Link>
               )}
               {user?.role === 'ADMIN' && (
                 <Link to="/admin/dashboard" className="text-on-surface-variant hover:text-primary transition-colors font-body-md">{t('nav.dashboard')}</Link>
@@ -137,7 +156,7 @@ function AppShell() {
             path="/my-bookings"
             element={
               user?.role === 'ORGANIZER' ? (
-                <Navigate to="/admin/events" replace />
+                <Navigate to="/organizer/dashboard" replace />
               ) : (
                 <ProtectedRoute>
                   <MyBookingsPage />
@@ -153,6 +172,13 @@ function AppShell() {
               </EventManagerRoute>
             }
           />
+          <Route path="/organizer" element={<OrganizerRoute><OrganizerLayout /></OrganizerRoute>}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<OrganizerDashboardPage />} />
+            <Route path="events" element={<AdminEventsPage />} />
+            <Route path="attendees" element={<OrganizerAttendeesPage />} />
+            <Route path="statistics" element={<OrganizerStatisticsPage />} />
+          </Route>
           <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage />} />

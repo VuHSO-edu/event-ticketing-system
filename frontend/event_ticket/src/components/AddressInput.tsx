@@ -19,7 +19,7 @@ export default function AddressInput({ value, onChange, required }: AddressInput
   const [suggestions, setSuggestions] = useState<AddressResult[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loading, setLoading] = useState(false);
-  const debounceRef = useRef<number>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const searchAddress = async (searchQuery: string) => {
     if (searchQuery.length < 3) {

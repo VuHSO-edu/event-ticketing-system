@@ -1,6 +1,6 @@
 services:
   # ==================== DATABASE ====================
-  database_server:
+  database-server:
     build:
       context: ./database_server
       dockerfile: Dockerfile
@@ -25,7 +25,7 @@ services:
       retries: 5
 
   # ==================== SERVICE DISCOVERY ====================
-  eureka_service:
+  eureka-service:
     build:
       context: ./eureka_service
       dockerfile: Dockerfile
@@ -42,6 +42,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+      start_period: 30s
 
   # ==================== ZOOKEEPER ====================
   zookeeper:
@@ -126,14 +127,173 @@ services:
       timeout: 3s
       retries: 5
 
+  # ==================== GATEWAY (API ENTRY POINT) ====================
+  gateway-service:
+    build:
+      context: ./gateway_service
+      dockerfile: Dockerfile
+    container_name: ets_gateway
+    depends_on:
+      eureka-service:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: "docker"
+    ports:
+      - "8888:8888"
+    restart: unless-stopped
+    networks:
+      - ets_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8888/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ==================== USER SERVICE ====================
+  user-service:
+    build:
+      context: ./user_service
+      dockerfile: Dockerfile
+    container_name: ets_user
+    depends_on:
+      database-server:
+        condition: service_healthy
+      eureka-service:
+        condition: service_healthy
+    env_file:
+      - ./user_service/.env
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://database-server:5432/ets"
+      SPRING_DATASOURCE_USERNAME: ${POSTGRESQL_USER:-admin}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRESQL_PASSWORD:-admin123}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-service:8761/eureka/"
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+    networks:
+      - ets_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  # ==================== EVENT CATALOG SERVICE ====================
+  event-catalog-service:
+    build:
+      context: ./event_catalog_service
+      dockerfile: Dockerfile
+    container_name: ets_event
+    depends_on:
+      database-server:
+        condition: service_healthy
+      eureka-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://database-server:5432/ets"
+      SPRING_DATASOURCE_USERNAME: ${POSTGRESQL_USER:-admin}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRESQL_PASSWORD:-admin123}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-service:8761/eureka/"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+    networks:
+      - ets_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  # ==================== BOOKING SERVICE ====================
+  booking-service:
+    build:
+      context: ./booking_service
+      dockerfile: Dockerfile
+    container_name: ets_booking
+    depends_on:
+      database-server:
+        condition: service_healthy
+      eureka-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://database-server:5432/ets"
+      SPRING_DATASOURCE_USERNAME: ${POSTGRESQL_USER:-admin}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRESQL_PASSWORD:-admin123}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-service:8761/eureka/"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      SPRING_KAFKA_BOOTSTRAP-SERVERS: "kafka:9092"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      SPRING_DATA_REDIS_HOST: "redis"
+      SPRING_DATA_REDIS_PORT: "6379"
+      REDISSON_SINGLE-SERVER-CONFIG_ADDRESS: "redis://redis:6379"
+      APP_SERVICES_USER: "http://user-service:8081"
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
+    networks:
+      - ets_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # ==================== RECOMMENDATION SERVICE ====================
+  recommendation-service:
+    build:
+      context: ./recommendation_service
+      dockerfile: Dockerfile
+    container_name: ets_recommendation
+    depends_on:
+      database-server:
+        condition: service_healthy
+      eureka-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://database-server:5432/ets"
+      SPRING_DATASOURCE_USERNAME: ${POSTGRESQL_USER:-admin}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRESQL_PASSWORD:-admin123}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-service:8761/eureka/"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+    ports:
+      - "8084:8084"
+    restart: unless-stopped
+    networks:
+      - ets_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8084/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
   # ==================== NOTIFICATION SERVICE (EMAIL) ====================
-  notification_service:
+  notification-service:
     build:
       context: ./notification_service
       dockerfile: Dockerfile
     container_name: ets_notification
     depends_on:
-      database_server:
+      database-server:
         condition: service_healthy
       kafka:
         condition: service_healthy
@@ -142,29 +302,49 @@ services:
     env_file:
       - ./notification_service/.env
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://database_server:5432/${POSTGRESQL_DATABASE:-ets}
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://database-server:5432/${POSTGRESQL_DATABASE:-ets}"
       SPRING_DATASOURCE_USERNAME: ${POSTGRESQL_USER:-admin}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRESQL_PASSWORD:-admin123}
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka_service:8761/eureka/
-      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
-      MAIL_PORT: ${MAIL_PORT:-587}
-      MAIL_USERNAME: ${MAIL_USERNAME:-}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
-      MAIL_STARTTLS: ${MAIL_STARTTLS:-true}
-      MAIL_FROM: ${MAIL_FROM:-nv.vuhso@gmail.com}
-      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:5173}
-      GATEWAY_URL: ${GATEWAY_URL:-http://localhost:8888}
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-service:8761/eureka/"
+      GATEWAY_URL: "http://gateway-service:8888"
+      APP_BASE_URL: "http://localhost:3000"
     ports:
       - "8085:8085"
     restart: unless-stopped
     networks:
       - ets_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8085/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
-  # ==================== KAFKA UI (OPTIONAL) ====================
+  # ==================== FRONTEND (REACT + VITE) ====================
+  frontend:
+    build:
+      context: ./frontend/event_ticket
+      dockerfile: Dockerfile
+    container_name: ets_frontend
+    depends_on:
+      gateway-service:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    networks:
+      - ets_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ==================== KAFKA UI (MONITORING) ====================
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: ets_kafka_ui

@@ -1,0 +1,10 @@
+app:
+  services:
+    user: http://user-service:8081
+    event: http://event-catalog-service:8082
+    booking: http://booking-service:8083
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-service:8761/eureka/

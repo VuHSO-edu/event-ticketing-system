@@ -30,7 +30,9 @@
     "revenue": "Revenue",
     "monitoring": "Monitoring",
     "profile": "Profile",
-    "changePassword": "Change Password"
+    "changePassword": "Change Password",
+    "attendees": "Attendees",
+    "statistics": "Statistics"
   },
   "auth": {
     "loginTitle": "Sign in to manage your events",
@@ -219,6 +221,39 @@
     "revenue": "Revenue",
     "revenueSubtitle": "Track revenue over time and by event",
     "revenueTrend": "Revenue Trend",
-    "revenueByEvent": "Revenue by Event"
+    "revenueByEvent": "Revenue by Event",
+    "backToDashboard": "Back to Dashboard",
+    "organizer": {
+      "title": "My Dashboard",
+      "subtitle": "Overview of your events and performance",
+      "myEvents": "My Events",
+      "draftEvents": "Drafts",
+      "recentEvents": "Recent Events",
+      "eventName": "Event Name",
+      "noEvents": "You haven't created any events yet",
+      "createFirst": "Create your first event to get started"
+    }
+  },
+  "organizer": {
+    "attendees": {
+      "title": "Event Attendees",
+      "subtitle": "View and export booking details for your events",
+      "selectEvent": "Select Event",
+      "exportExcel": "Export Excel",
+      "noAttendees": "No attendees found for this event",
+      "totalRevenue": "Total Revenue",
+      "bookingId": "Booking #",
+      "userName": "Attendee",
+      "email": "Email",
+      "ticketInfo": "Tickets",
+      "totalAmount": "Amount",
+      "status": "Status",
+      "createdAt": "Booked At"
+    },
+    "statistics": {
+      "title": "Booking Statistics",
+      "subtitle": "Analyze booking trends and revenue across your events",
+      "noData": "No booking data available yet"
+    }
   }
 }

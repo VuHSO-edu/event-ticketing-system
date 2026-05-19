@@ -63,18 +63,20 @@ export interface TicketTierResponse {
   availableQuantity: number;
 }
 
-export enum EventStatus {
-  DRAFT = 'DRAFT',
-  PUBLISHED = 'PUBLISHED',
-  CANCELLED = 'CANCELLED',
-  COMPLETED = 'COMPLETED'
-}
+export const EventStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  CANCELLED: 'CANCELLED',
+  COMPLETED: 'COMPLETED'
+} as const;
+export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus];
 
-export enum PublishStatus {
-  DRAFT = 'DRAFT',
-  SCHEDULED = 'SCHEDULED',
-  PUBLISHED = 'PUBLISHED'
-}
+export const PublishStatus = {
+  DRAFT: 'DRAFT',
+  SCHEDULED: 'SCHEDULED',
+  PUBLISHED: 'PUBLISHED'
+} as const;
+export type PublishStatus = (typeof PublishStatus)[keyof typeof PublishStatus];
 
 export interface CreateEventRequest {
   title: string;
@@ -123,12 +125,13 @@ export interface BookingSummaryResponse {
   expiresAt: string;
 }
 
-export enum BookingStatus {
-  PENDING = 'PENDING',
-  PAID = 'PAID',
-  CANCELLED = 'CANCELLED',
-  EXPIRED = 'EXPIRED'
-}
+export const BookingStatus = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED'
+} as const;
+export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus];
 
 export interface BookingRequest {
   eventId: number;
@@ -173,4 +176,27 @@ export interface FileResponse {
   fileName: string;
   fileType: string;
   fileSize: number;
+}
+
+export interface OrganizerAttendeeDTO {
+  bookingId: number;
+  userId: number;
+  userName: string;
+  email: string;
+  status: BookingStatus;
+  totalAmount: number;
+  createdAt: string;
+  ticketInfo: string;
+}
+
+export interface OrganizerBookingStatisticsDTO {
+  totalBookings: number;
+  paidBookings: number;
+  pendingBookings: number;
+  cancelledBookings: number;
+  expiredBookings: number;
+  totalRevenue: number;
+  bookingsByEvent: Record<string, number>;
+  bookingsByDay: Record<string, number>;
+  revenueByEvent: Record<string, number>;
 }

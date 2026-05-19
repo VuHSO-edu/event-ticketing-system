@@ -117,6 +117,8 @@ app:
     lock:
       wait-time-seconds: 3
       lease-time-seconds: 10
+  services:
+    user: http://localhost:8081
 
 # ---- ACTUATOR / MONITORING ----
 management:

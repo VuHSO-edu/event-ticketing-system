@@ -1,17 +1,21 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { eventService, fileService } from '../services/api';
 import { EventStatus, PublishStatus } from '../types/api';
 import type { EventResponse } from '../types/api';
 import AddressInput from '../components/AddressInput';
 import { showToast } from '../contexts/ToastContext';
+import { useAuthStore } from '../stores/authStore';
 
 interface CreateEventForm {
   title: string;
   description: string;
   location: string;
   eventDate: string;
+  eventStatus: EventStatus;
   publishAt: string;
+  publishStatus: PublishStatus;
   category: string;
   currency: string;
   fileId: number | null;
@@ -31,6 +35,9 @@ interface ImagePreviewState {
 
 export default function AdminEventsPage() {
   const { t } = useTranslation();
+  const user = useAuthStore((state) => state.user);
+  const role = user?.role;
+  const dashboardUrl = role === 'ORGANIZER' ? '/organizer/dashboard' : '/admin/dashboard';
   const [events, setEvents] = useState<EventResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -41,7 +48,9 @@ export default function AdminEventsPage() {
     description: '',
     location: '',
     eventDate: '',
+    eventStatus: EventStatus.DRAFT,
     publishAt: '',
+    publishStatus: PublishStatus.PUBLISHED,
     category: '',
     currency: 'USD',
     fileId: null,
@@ -170,7 +179,7 @@ export default function AdminEventsPage() {
       setIsScheduling(false);
       setShowModal(false);
       setEditingEvent(null);
-      setForm({ title: '', description: '', location: '', eventDate: '', publishAt: '', category: '', currency: 'USD', fileId: null });
+      setForm({ title: '', description: '', location: '', eventDate: '', eventStatus: EventStatus.DRAFT, publishAt: '', publishStatus: PublishStatus.PUBLISHED, category: '', currency: 'USD', fileId: null });
       loadEvents();
     } catch (err) {
       console.error('[AdminEventsPage] Error:', err);
@@ -227,7 +236,9 @@ const openCreateModal = () => {
       description: event.description,
       location: event.location,
       eventDate: event.eventDate.slice(0, 16),
+      eventStatus: event.eventStatus,
       publishAt: event.publishAt ? event.publishAt.slice(0, 16) : '',
+      publishStatus: event.publishStatus || PublishStatus.PUBLISHED,
       category: event.category || '',
       currency: event.currency || 'USD',
       fileId: event.fileId || null,
@@ -243,6 +254,13 @@ const openCreateModal = () => {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 pt-xl px-gutter lg:px-margin">
         <div>
+          <Link
+            to={dashboardUrl}
+            className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary font-label-sm text-label-sm mb-2 transition-colors"
+          >
+            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            {t('dashboard.backToDashboard')}
+          </Link>
           <h1 className="font-headline-lg text-headline-lg text-white mb-2">{t('events.manageEvents')}</h1>
           <p className="font-body-md text-body-md text-on-surface-variant">{t('events.createEvent')}, {t('events.editEvent')}, and manage your events.</p>
         </div>

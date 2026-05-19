@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 const S = {
@@ -28,6 +28,8 @@ const navItems = [
 
 export default function AdminLayout() {
   const { t } = useTranslation();
+  const location = useLocation();
+  const isDashboard = location.pathname === '/admin/dashboard';
 
   const getStyle = (isActive: boolean): React.CSSProperties =>
     isActive ? { ...S.navItem, ...S.navItemActive } : S.navItem;
@@ -51,6 +53,20 @@ export default function AdminLayout() {
         ))}
       </nav>
       <main style={S.content}>
+        {!isDashboard && (
+          <NavLink
+            to="/admin/dashboard"
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              color: '#94a3b8', fontSize: 12, textDecoration: 'none',
+              marginBottom: 16, padding: '4px 0',
+              transition: 'color 0.15s',
+            }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>arrow_back</span>
+            {t('dashboard.backToDashboard')}
+          </NavLink>
+        )}
         <Outlet />
       </main>
     </div>

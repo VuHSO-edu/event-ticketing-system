@@ -54,7 +54,7 @@ export default function RevenuePage() {
               <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
               <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 12 }} />
               <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} tickFormatter={(v) => `$${v}`} />
-              <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [fmt(v), t('dashboard.revenue')]} />
+              <Tooltip contentStyle={tooltipStyle} formatter={(v) => [fmt(Number(v)), t('dashboard.revenue')]} />
               <Line type="monotone" dataKey="revenue" stroke="#06b6d4" strokeWidth={2} dot={{ fill: '#06b6d4', r: 4 }} />
             </LineChart>
           </ResponsiveContainer>
@@ -67,7 +67,7 @@ export default function RevenuePage() {
               <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
               <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 12 }} tickFormatter={(v) => `$${v}`} />
               <YAxis type="category" dataKey="name" tick={{ fill: '#94a3b8', fontSize: 12 }} width={50} />
-              <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [fmt(v), t('dashboard.revenue')]} />
+              <Tooltip contentStyle={tooltipStyle} formatter={(v) => [fmt(Number(v)), t('dashboard.revenue')]} />
               <Bar dataKey="revenue" fill="#06b6d4" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>

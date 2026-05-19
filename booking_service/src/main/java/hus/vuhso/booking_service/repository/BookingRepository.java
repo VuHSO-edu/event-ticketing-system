@@ -35,4 +35,13 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     BigDecimal sumAllTotalAmount();
 
     List<Booking> findByEventId(Long eventId);
+
+    List<Booking> findByEventIdIn(List<Long> eventIds);
+
+    @Query("SELECT COALESCE(SUM(b.totalAmount), 0) FROM Booking b WHERE b.eventId IN :eventIds AND b.status = :status")
+    BigDecimal sumTotalAmountByEventIdsAndStatus(@Param("eventIds") List<Long> eventIds, @Param("status") BookingStatus status);
+
+    long countByEventIdIn(List<Long> eventIds);
+
+    long countByEventIdInAndStatus(List<Long> eventIds, BookingStatus status);
 }

@@ -1,0 +1,102 @@
+# AGENTS.md
+
+## Port map (from application.yaml — NOT the README)
+
+| Service | Port |
+|---|---|
+| eureka_service | 8761 |
+| gateway_service | 8888 |
+| user_service | 8081 |
+| event_catalog_service | 8082 |
+| booking_service | 8083 |
+| recommendation_service | 8084 |
+| notification_service | 8085 |
+| frontend (Vite) | 3000 |
+
+## Architecture
+
+- Multi-module Maven project: Spring Boot 3.2.5, Java 17, Spring Cloud 2023.0.2
+- Parent POM: `hus.vuhso:event-ticketing-system-parent`
+- **8 modules declared** in parent POM: gateway, booking, eureka, event_catalog, user, recommendation, notification, `library/vuhso-common`
+- **vuhso-data** (`library/vuhso-data/`) is NOT in parent POM modules — it has its own parent (Spring Boot 4.0.5) and must be built independently
+- Every service has its own `./mvnw` wrapper
+
+## Infrastructure (docker compose)
+
+`docker compose up -d` brings up:
+- PostgreSQL (ets_database, port 5432, db=ets, user=admin, pass=admin123)
+- Eureka (ets_eureka, port 8761)
+- Zookeeper (port 2181) + Kafka (ports 9092 internal, 9093 external)
+- Redis (port 6379)
+- Kafka-UI (port 8080 — conflicts with `kafka-ui`, not a service port)
+- Notification service (port 8085, depends on DB+Kafka+Redis being healthy)
+
+## Startup order (local without full docker compose)
+
+1. **Infrastructure**: `docker compose up -d` (at minimum: database_server + eureka_service)
+2. **Eureka must be running before any other service** (they register at startup)
+3. **Gateway first among business services** — handles JWT auth and route dispatch
+4. Then any order for the remaining services
+5. Frontend: `cd frontend/event_ticket && npm install && npm run dev`
+
+## Gateway routing & auth
+
+- Gateway is the **single entry point** at `localhost:8888`
+- Route prefixes: `/user/v1/...`, `/event/v1/...`, `/booking/v1/...` (NOT `/api/v1/` as README states)
+- Routes are defined **programmatically** in `RouteConfig.java` (not in `application.yaml`); backend URIs come from `app.services.*` properties
+- `spring.cloud.gateway.discovery.locator.enabled` is `false` — Eureka-based auto-routing is off
+- JWT auth is handled by `JwtAuthenticationFilter` (a `GlobalFilter` in `gateway_service/security/`)
+- After auth, gateway injects `X-User-Id`, `X-Username`, `X-Role` headers to downstream services
+- Public paths (no auth required — exact list from `JwtAuthenticationFilter.java:25-35`):
+  `/user/v1/auth/register`, `/user/v1/auth/login`, `/user/v1/auth/refresh`, `/user/v1/auth/verify-email`,
+  `/user/v1/files`, `/event/v1/files`, `/api-docs`, `/swagger-ui`, `/actuator`
+  (NOT a wildcard — only these specific auth endpoints are public)
+- Frontend Vite proxies `/user/v1`, `/event/v1`, `/booking/v1` to `localhost:8888`
+
+## Frontend
+
+- **React 19 + TypeScript** (NOT Vue.js as README says)
+- Vite dev server on port **3000** with proxy to gateway at 8888
+- Lint: `npm run lint` (ESLint)
+- Build: `npm run build` (tsc + vite)
+
+## Build commands
+
+```bash
+# Full build from root (skips tests, uses parent POM dependency ordering)
+./mvnw clean install -DskipTests   # if root mvnw exists, or:
+mvn clean install -DskipTests -f pom.xml
+
+# Single service (from service directory)
+./mvnw clean package -DskipTests
+
+# Run a single service
+./mvnw spring-boot:run
+```
+
+Each service uses `<relativePath>../pom.xml</relativePath>` so building from root resolves the parent.
+
+## Testing quirks
+
+- `notification_service` and `recommendation_service` tests use **H2 in-memory DB** (not PostgreSQL) and exclude Kafka, Eureka, and Redis auto-configuration in test `application.yaml`
+- Other services (user, event, booking) have no test-specific `application.yaml` — their tests likely need PostgreSQL or are minimal
+- JWT secret is hardcoded in `application.yaml` (not env-var-driven); gateway and user_service must share the same secret
+- `booking_service` has `application-local.yaml` profile for local defaults (use `./mvnw spring-boot:run -Dspring-boot.run.profiles=local`)
+
+## Key dependencies (from parent POM)
+
+- Springdoc OpenAPI 2.3.0 (Swagger UI at each service)
+- MapStruct 1.5.5.Final (bean mapping)
+- jjwt 0.12.3 (JWT handling in gateway + user service)
+- Lombok (annotation processing required)
+- Booking service additionally: Spring Kafka, Spring Data Redis, Redisson 3.27.2 (distributed locks), Resilience4j 2.2.0 (circuit breaker), Micrometer + Prometheus
+
+## Kafka topics (created by booking_service)
+
+- `booking-requests` / `booking-requests.DLQ` / `booking-statuses` / `booking-events`
+- Booking service produces, notification service consumes
+
+## Shared library
+
+- `library/vuhso-common`: shared utilities, exceptions, constants, MapStruct — included in parent POM modules
+- `library/vuhso-data`: shared JPA entities/repositories — NOT in parent POM modules, uses Spring Boot 4.0.5 parent, build independently with its own `mvnw`

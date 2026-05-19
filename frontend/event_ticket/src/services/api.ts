@@ -1,6 +1,6 @@
 import axios from 'axios';
 import type { AxiosRequestConfig } from 'axios';
-import type { BaseResponse, AuthResponse, EventResponse, EventDetailResponse, PagedResponse, BookingResponse, BookingSummaryResponse, BookingRequest, PaymentConfirmationRequest, PaymentResponse, TicketTierResponse, UserProfileResponse, FileResponse } from '../types/api';
+import type { BaseResponse, AuthResponse, EventResponse, EventDetailResponse, PagedResponse, BookingResponse, BookingSummaryResponse, BookingRequest, PaymentConfirmationRequest, PaymentResponse, TicketTierResponse, UserProfileResponse, FileResponse, OrganizerAttendeeDTO, OrganizerBookingStatisticsDTO } from '../types/api';
 import { showToast } from '../contexts/ToastContext';
 
 const createApiInstance = (baseURL: string) => {
@@ -40,9 +40,9 @@ const createApiInstance = (baseURL: string) => {
   return instance;
 };
 
-const eventApi = createApiInstance('http://localhost:8888/event/v1');
-const userApi = createApiInstance('http://localhost:8888/user/v1');
-const bookingApi = createApiInstance('http://localhost:8888/booking/v1');
+const eventApi = createApiInstance('/event/v1');
+const userApi = createApiInstance('/user/v1');
+const bookingApi = createApiInstance('/booking/v1');
 
 export const authService = {
   login: (username: string, password: string) =>
@@ -81,7 +81,7 @@ export const fileService = {
 
   getFileUrl: (fileId: number | null | undefined, service: 'event' | 'user' = 'event') => {
     if (!fileId) return '';
-    return `http://localhost:8888/${service}/v1/files/${fileId}`;
+    return `/${service}/v1/files/${fileId}`;
   },
 };
 
@@ -171,6 +171,38 @@ export const userService = {
 
   deleteUser: (id: number) =>
     userApi.delete(`/users/${id}`),
+};
+
+export const organizerService = {
+  getStatistics: (eventIds: number[]) =>
+    bookingApi.get<BaseResponse<OrganizerBookingStatisticsDTO>>('/organizer/statistics', {
+      params: { eventIds },
+    }),
+
+  getAttendees: (eventId: number) =>
+    bookingApi.get<BaseResponse<OrganizerAttendeeDTO[]>>(`/organizer/events/${eventId}/attendees`),
+
+  downloadAttendeesExport: async (eventId: number, eventTitle: string) => {
+    const token = localStorage.getItem('accessToken');
+    const response = await fetch(
+      `/booking/v1/organizer/events/${eventId}/attendees/export?eventTitle=${encodeURIComponent(eventTitle)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    if (!response.ok) throw new Error('Export failed');
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `attendees_event_${eventId}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  },
 };
 
 export default { eventApi, userApi, bookingApi };

@@ -1,0 +1,17 @@
+node_modules/
+target/
+dist/
+.git/
+.env
+*.iml
+.idea/
+logs/
+*.log
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+tmp/
+temp/

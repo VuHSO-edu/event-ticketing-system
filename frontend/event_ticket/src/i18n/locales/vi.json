@@ -30,7 +30,9 @@
     "revenue": "Doanh thu",
     "monitoring": "Giám sát",
     "profile": "Hồ sơ",
-    "changePassword": "Đổi mật khẩu"
+    "changePassword": "Đổi mật khẩu",
+    "attendees": "Người đặt vé",
+    "statistics": "Thống kê"
   },
   "auth": {
     "loginTitle": "Đăng nhập để quản lý sự kiện của bạn",
@@ -219,6 +221,39 @@
     "revenue": "Doanh thu",
     "revenueSubtitle": "Theo dõi doanh thu theo thời gian và sự kiện",
     "revenueTrend": "Xu hướng doanh thu",
-    "revenueByEvent": "Doanh thu theo sự kiện"
+    "revenueByEvent": "Doanh thu theo sự kiện",
+    "backToDashboard": "Quay lại Tổng quan",
+    "organizer": {
+      "title": "Tổng quan của tôi",
+      "subtitle": "Tổng quan về sự kiện và hiệu suất của bạn",
+      "myEvents": "Sự kiện của tôi",
+      "draftEvents": "Bản nháp",
+      "recentEvents": "Sự kiện gần đây",
+      "eventName": "Tên sự kiện",
+      "noEvents": "Bạn chưa tạo sự kiện nào",
+      "createFirst": "Tạo sự kiện đầu tiên để bắt đầu"
+    }
+  },
+  "organizer": {
+    "attendees": {
+      "title": "Người đặt vé sự kiện",
+      "subtitle": "Xem và xuất danh sách đặt vé cho sự kiện của bạn",
+      "selectEvent": "Chọn sự kiện",
+      "exportExcel": "Xuất Excel",
+      "noAttendees": "Chưa có người đặt vé cho sự kiện này",
+      "totalRevenue": "Tổng doanh thu",
+      "bookingId": "Mã đặt vé",
+      "userName": "Người đặt",
+      "email": "Email",
+      "ticketInfo": "Loại vé",
+      "totalAmount": "Số tiền",
+      "status": "Trạng thái",
+      "createdAt": "Ngày đặt"
+    },
+    "statistics": {
+      "title": "Thống kê đặt vé",
+      "subtitle": "Phân tích xu hướng đặt vé và doanh thu cho sự kiện của bạn",
+      "noData": "Chưa có dữ liệu đặt vé"
+    }
   }
 }

@@ -45,7 +45,7 @@ public class RouteConfig {
                         .path("/event/v1/files/**")
                         .uri(eventServiceUrl))
                 .route("booking_service", r -> r
-                        .path("/booking/v1/bookings/**", "/booking/v1/payments/**", "/booking/v1/admin/**")
+                        .path("/booking/v1/bookings/**", "/booking/v1/payments/**", "/booking/v1/admin/**", "/booking/v1/organizer/**")
                         .uri(bookingServiceUrl))
                 .build();
     }

@@ -16,3 +16,7 @@ eureka:
 redisson:
   single-server-config:
     address: "redis://localhost:6379"
+
+app:
+  services:
+    user: http://localhost:8081

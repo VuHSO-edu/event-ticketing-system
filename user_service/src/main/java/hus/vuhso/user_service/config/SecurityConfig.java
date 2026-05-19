@@ -40,6 +40,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/user/v1/auth/change-password").authenticated()
                 .requestMatchers("/user/v1/auth/**").permitAll()
                 .requestMatchers("/user/v1/files/**").permitAll()
+                .requestMatchers("/user/v1/internal/**").permitAll()
+                .requestMatchers("/actuator/**").permitAll()
                 .requestMatchers("/user/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/user/v1/users/**").hasAnyRole("USER", "ADMIN", "ORGANIZER")
                 .anyRequest().authenticated()
