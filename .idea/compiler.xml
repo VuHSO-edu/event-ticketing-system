@@ -15,15 +15,6 @@
         <module name="event_catalog_service" />
         <module name="gateway_service" />
       </profile>
-      <profile name="Annotation profile for vuhso-data" enabled="true">
-        <sourceOutputDir name="target/generated-sources/annotations" />
-        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
-        <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.44/lombok-1.18.44.jar" />
-        </processorPath>
-        <module name="vuhso-data" />
-      </profile>
       <profile name="Annotation profile for event-ticketing-system-parent" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
@@ -34,6 +25,9 @@
         <module name="vuhso-common" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="vuhso-data" target="17" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
