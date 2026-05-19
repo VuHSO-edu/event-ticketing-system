@@ -161,6 +161,8 @@ services:
         condition: service_healthy
       eureka-service:
         condition: service_healthy
+      notification-service:
+        condition: service_healthy
     env_file:
       - ./user_service/.env
     environment:
@@ -168,6 +170,7 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRESQL_USER:-admin}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRESQL_PASSWORD:-admin123}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-service:8761/eureka/"
+      APP_NOTIFICATION_SERVICE_URL: "http://notification-service:8085"
     ports:
       - "8081:8081"
     restart: unless-stopped

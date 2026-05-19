@@ -172,7 +172,7 @@ public class AuthServiceImpl implements AuthService {
 
             log.info("OTP email sent to {}", email);
         } catch (Exception e) {
-            log.warn("Failed to send OTP email to {}: {}", email, e.getMessage());
+            log.warn("Failed to send OTP email to {}: {}", email, e.getMessage(), e);
         }
     }
 

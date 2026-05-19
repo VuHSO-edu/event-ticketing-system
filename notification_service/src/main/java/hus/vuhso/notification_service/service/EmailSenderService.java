@@ -3,7 +3,6 @@ package hus.vuhso.notification_service.service;
 import hus.vuhso.notification_service.entity.NotificationLog;
 import hus.vuhso.notification_service.repository.EventRefRepository;
 import hus.vuhso.notification_service.repository.NotificationLogRepository;
-import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -129,8 +128,8 @@ public class EmailSenderService {
             notificationLogRepository.save(logEntry);
 
             return true;
-        } catch (MessagingException e) {
-            log.error("Failed to send simple email to {}: {}", to, e.getMessage());
+        } catch (Exception e) {
+            log.error("Failed to send simple email to {}: {}", to, e.getMessage(), e);
             return false;
         }
     }
